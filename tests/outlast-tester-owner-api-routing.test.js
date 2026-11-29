@@ -43,6 +43,30 @@ test('shared API resolver selects the isolated tester backend and production bac
   });
   assert.equal(resolve('outlast-test.onrender.com'), 'https://outlast-test-server.onrender.com');
   assert.equal(resolve('outlast-game.onrender.com'), 'https://outlast-server.onrender.com');
+  assert.equal(resolve('localhost'), 'https://outlast-test-server.onrender.com');
+  assert.equal(resolve('dev.localhost'), 'https://outlast-test-server.onrender.com');
+  assert.equal(resolve('127.0.0.1'), 'https://outlast-test-server.onrender.com');
+  assert.equal(resolve('::1'), 'https://outlast-test-server.onrender.com');
+});
+
+
+test('chat resolver sends localhost and loopback runtime hosts to the tester backend', () => {
+  const apiDeclaration = html.match(/function outlastApiBaseForHost\\(hostname\\)\\s*\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(apiDeclaration, 'Shared backend resolver is present');
+  const start = html.indexOf('function outlastChatBackendForHost(');
+  const end = html.indexOf(' const OUTLAST_CHAT_BACKEND=', start);
+  assert.ok(start >= 0 && end > start, 'Chat backend resolver is present');
+  const chatDeclaration = html.slice(start, end).trim();
+  const resolveChat = vm.runInNewContext(
+    apiDeclaration[0] + '\\n' + chatDeclaration + ';outlastChatBackendForHost',
+    { window: { location: { hostname: '127.0.0.1' } } }
+  );
+  const local = resolveChat('127.0.0.1');
+  assert.equal(local.http, 'https://outlast-test-server.onrender.com');
+  assert.equal(local.ws, 'wss://outlast-test-server.onrender.com');
+  const localhost = resolveChat('localhost');
+  assert.equal(localhost.http, 'https://outlast-test-server.onrender.com');
+  assert.equal(localhost.ws, 'wss://outlast-test-server.onrender.com');
 });
 
 test('non-auth inline API clients use the shared host-aware backend resolver', () => {

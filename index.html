@@ -1988,7 +1988,8 @@ function resolvePendingMapHazards(dt){
 
 function outlastApiBaseForHost(hostname){
  const host=String(hostname==null?(window.location&&window.location.hostname):hostname).toLowerCase();
- return host.indexOf('outlast-test')!==-1?'https://outlast-test-server.onrender.com':'https://outlast-server.onrender.com';
+ const local=host==='localhost'||host.endsWith('.localhost')||host==='127.0.0.1'||host==='::1'||host==='[::1]';
+ return host.indexOf('outlast-test')!==-1||local?'https://outlast-test-server.onrender.com':'https://outlast-server.onrender.com';
 }
 window.outlastApiBaseForHost=outlastApiBaseForHost;
 
@@ -4924,7 +4925,7 @@ if(!save.coinPurchases)save.coinPurchases={};
 /* OUTLAST ONLINE SERVER + ROOMS */
 setTimeout(()=>{if(typeof syncFeedbackToServer==='function')syncFeedbackToServer();},1500);
 
-function outlastChatBackendForHost(hostname){return String(hostname||'').toLowerCase().indexOf('outlast-test')!==-1?{http:'https://outlast-test-server.onrender.com',ws:'wss://outlast-test-server.onrender.com'}:{http:'https://outlast-server.onrender.com',ws:'wss://outlast-server.onrender.com'};} const OUTLAST_CHAT_BACKEND=outlastChatBackendForHost(window.location&&window.location.hostname); const OUTLAST_SERVER_URL=OUTLAST_CHAT_BACKEND.ws; const OUTLAST_HTTP_URL=OUTLAST_CHAT_BACKEND.http; window.OUTLAST_CHAT_HTTP_BASE=OUTLAST_HTTP_URL; window.OUTLAST_CHAT_SERVER_URL=OUTLAST_SERVER_URL; window.OUTLAST_CHAT_BACKEND_FOR_HOST=outlastChatBackendForHost;
+function outlastChatBackendForHost(hostname){const http=outlastApiBaseForHost(hostname);return {http,ws:http.replace(/^https:/,'wss:')};} const OUTLAST_CHAT_BACKEND=outlastChatBackendForHost(window.location&&window.location.hostname); const OUTLAST_SERVER_URL=OUTLAST_CHAT_BACKEND.ws; const OUTLAST_HTTP_URL=OUTLAST_CHAT_BACKEND.http; window.OUTLAST_CHAT_HTTP_BASE=OUTLAST_HTTP_URL; window.OUTLAST_CHAT_SERVER_URL=OUTLAST_SERVER_URL; window.OUTLAST_CHAT_BACKEND_FOR_HOST=outlastChatBackendForHost;
 let outlastChatMessages=[];
 let outlastChatOpen=false;
 let outlastChatUnread=0;

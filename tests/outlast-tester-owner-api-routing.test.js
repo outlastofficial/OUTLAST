@@ -51,14 +51,14 @@ test('shared API resolver selects the isolated tester backend and production bac
 
 
 test('chat resolver sends localhost and loopback runtime hosts to the tester backend', () => {
-  const apiDeclaration = html.match(/function outlastApiBaseForHost\\(hostname\\)\\s*\\{[\\s\\S]*?\\n\\}/);
+  const apiDeclaration = html.match(/function outlastApiBaseForHost\(hostname\)\s*\{[\s\S]*?\n\}/);
   assert.ok(apiDeclaration, 'Shared backend resolver is present');
   const start = html.indexOf('function outlastChatBackendForHost(');
   const end = html.indexOf(' const OUTLAST_CHAT_BACKEND=', start);
   assert.ok(start >= 0 && end > start, 'Chat backend resolver is present');
   const chatDeclaration = html.slice(start, end).trim();
   const resolveChat = vm.runInNewContext(
-    apiDeclaration[0] + '\\n' + chatDeclaration + ';outlastChatBackendForHost',
+    apiDeclaration[0] + '\n' + chatDeclaration + ';outlastChatBackendForHost',
     { window: { location: { hostname: '127.0.0.1' } } }
   );
   const local = resolveChat('127.0.0.1');

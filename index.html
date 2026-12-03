@@ -1979,7 +1979,6 @@ function resolvePendingMapHazards(dt){
     const targets=save.mode==='1v1 Arena'?[game.player,game.player2]:[game.player];
     targets.forEach(function(target){
       if(!target||Math.hypot(target.x-h.x,target.y-h.y)>=h.r)return;
-      if(target===game.player)outlastTakePlayerDamage(target,h.damage,'map hazard');
       outlastTakePlayerDamage(target,h.damage,'map hazard');
       if(target===game.player&&h.slow)target.tempSpeed=-target.speed*h.slow;
     });

@@ -215,6 +215,40 @@ if(!expectedBuild)throw new Error('Checked-out OUTLAST build marker is missing')
   await page.locator('#startBtn').click();
   await page.waitForTimeout(2500);
 
+  // Controlled stationary runtime probe: no enemies, projectiles, bosses, or pending hazards.
+  const stationaryDamageProbe=await page.evaluate(()=>{
+    if(typeof update!=='function'||!game?.player)throw new Error('Live update loop or player is unavailable');
+    const g=game,p=g.player,p2=g.player2;
+    const gameSnapshot={...g},playerSnapshot={...p},player2Snapshot=p2?{...p2}:null;
+    const modeSnapshot=save.mode,coopSnapshot=coopLaunchActive;
+    const spawnEnemySnapshot=spawnEnemy,spawnBossSnapshot=spawnBoss,auditSnapshot=window.__outlastDamageAudit;
+    let result;
+    try{
+      save.mode='Endless';coopLaunchActive=false;
+      g.running=true;g.over=false;g.paused=true;g.time=-100;g.spawn=1000000;
+      g.mapEventTimer=1000000;g.bossClock=0;g.bossSpawnRetryTimer=1000000;
+      g.lastShot=1000000;g.omegaVacuumTimer=1000000;
+      g.enemies=[];g.bullets=[];g.gems=[];g.coins=[];g.effects=[];g.pendingMapHazards=[];
+      p.x=600;p.y=600;p.hp=100;p.max=100;p.shield=0;p.infiniteShield=false;
+      p.godMode=false;p.god=false;p.damageTakenMult=1;p.emergencyShieldChance=0;p.reviveChance=0;
+      if(p2){p2.x=1500;p2.y=1200;p2.hp=100;p2.max=100;p2.shield=0;}
+      window.__outlastDamageAudit=[];
+      const before=p.hp;
+      for(let i=0;i<120;i++){g.paused=false;update(1/60);g.paused=true;}
+      result={before,after:p.hp,damageEvents:window.__outlastDamageAudit.slice(),enemies:g.enemies.length,bullets:g.bullets.length,hazards:(g.pendingMapHazards||[]).length};
+    }finally{
+      Object.assign(g,gameSnapshot);Object.assign(p,playerSnapshot);
+      if(p2&&player2Snapshot)Object.assign(p2,player2Snapshot);
+      save.mode=modeSnapshot;coopLaunchActive=coopSnapshot;
+      spawnEnemy=spawnEnemySnapshot;spawnBoss=spawnBossSnapshot;
+      window.__outlastDamageAudit=auditSnapshot;
+    }
+    return result;
+  });
+  if(stationaryDamageProbe.after<stationaryDamageProbe.before||stationaryDamageProbe.damageEvents.length){
+    throw new Error('Stationary no-threat runtime probe detected unexpected health loss: '+JSON.stringify(stationaryDamageProbe));
+  }
+
   const addedMapRenderProbe=await page.evaluate(()=>{
     const original=String(save.map||'Forest'),names=['The Void','Neon District','Crystal Caverns'];
     const results=[];

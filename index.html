@@ -6610,7 +6610,7 @@ var marker=document.querySelector('meta[name="outlast-build"]')||document.queryS
 var BUILD=String(marker&&marker.getAttribute('content')||window.OUTLAST_BUILD||'').replace(/^v/i,'').trim();
 if(BUILD){window.OUTLAST_BUILD=BUILD;window.OUTLAST_VERSION='v'+BUILD;document.title='OUTLAST v'+BUILD;document.querySelectorAll('[data-outlast-version]').forEach(function(e){e.textContent='v'+BUILD;});}
 if(typeof updates!=='undefined'&&Array.isArray(updates)&&!updates.some(function(x){return x&&String(x[0]).includes('v3.35.8')}))updates.unshift(['v3.36.1 — Accurate Rarity + Shield Reliability','Normalized rarity power, fixed cards applying a different multiplier than their displayed rarity, made Omega Shield block all normal incoming damage paths, and added visible shield charge/recharge feedback.']);
-if(typeof helpArticles!=='undefined'&&Array.isArray(helpArticles)&&!helpArticles.some(function(x){return x&&x[0]==='How does the mandatory update check work?'}))helpArticles.unshift(['How does the mandatory update check work?','Updates & Reliability','Every new OUTLAST build performs a no-cache version check. The current release requires an acknowledgement before play, while a detected newer server build requires a reload.']);
+if(typeof helpArticles!=='undefined'&&Array.isArray(helpArticles)&&!helpArticles.some(function(x){return x&&x[0]==='How does the mandatory update check work?'}))helpArticles.unshift(['How does the mandatory update check work?','Updates & Reliability','The game checks the same-origin version.json manifest when it opens, every 60 seconds, when the tab becomes visible, and when the browser reconnects. If the manifest has a newer version than the build marker, OUTLAST displays UPDATE AVAILABLE — RELOAD PAUSED. It never reloads automatically: choose RELOAD NOW when ready, or LATER to dismiss that version for the current browser session. Every release must update version.json to match the index.html build metadata.']);
 }catch(_){}})();</script><script id="outlast-v3360-systems">(function(){
 'use strict';
 const CORE36={combat:'Combat',enemies:'Enemies',bosses:'Bosses',world:'World',events:'Events',progression:'Progression',cosmetics:'Cosmetics',objectives:'Objectives',economy:'Economy / Rewards',modes:'Game Modes',support:'Support Systems',generation:'Content Generation'};
@@ -6995,3 +6995,5 @@ if(typeof helpArticles!=='undefined'&&Array.isArray(helpArticles)){var shieldHow
 
 <script src="./live-content-schedule.js?v=4.10.10"></script>
 <script src="./outlast-ai-assistant.js?v=4.10.6"></script>
+
+<script src="./outlast-auto-update.js?v=4.10.10" defer></script>

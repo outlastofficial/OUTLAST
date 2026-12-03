@@ -164,8 +164,8 @@ test('all inline JavaScript blocks parse successfully', () => {
 
 test('map hazards route each affected player through the central damage handler exactly once', () => {
   const resolve = extractFunction(html, 'resolvePendingMapHazards');
-  assert.equal((resolve.match(/outlastTakePlayerDamage\\(target,h\\.damage,'map hazard'\\)/g) || []).length, 1);
-  assert.doesNotMatch(resolve, /target\\.hp\\s*=\\s*Math\\.max\\(0,[^;]*-h\\.damage/);
+  assert.equal(resolve.split("outlastTakePlayerDamage(target,h.damage,'map hazard')").length - 1, 1);
+  assert.ok(!resolve.includes('target.hp=Math.max(0,'));
 });
 
 test('1v1 Arena projectiles route player damage through the central handler', () => {

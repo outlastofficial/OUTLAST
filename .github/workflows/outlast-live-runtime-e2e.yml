@@ -9,6 +9,15 @@ on:
       - ".github/workflows/outlast-live-runtime-e2e.yml"
       - "tests/live-runtime-v3361.e2e.cjs"
       - "tests/upgrade-rarity-monotonicity-v453.test.js"
+  pull_request:
+    branches: [testing]
+    paths:
+      - "index.html"
+      - "outlast-v3370-game-systems.js"
+      - "*.js"
+      - ".github/workflows/outlast-live-runtime-e2e.yml"
+      - "tests/live-runtime-v3361.e2e.cjs"
+      - "tests/upgrade-rarity-monotonicity-v453.test.js"
   workflow_dispatch:
 permissions:
   contents: read

@@ -11,7 +11,6 @@ check(start>=0&&end>start,'Global Chat widget is present');
 const overlay=html.slice(start,end);
 check(overlay.includes("const api=apiBase+'/api/chat';"),'Global Chat reads/writes through the server API');
 check(overlay.includes('OUTLAST_CHAT_HTTP_BASE'),'Floating chat shares the active chat backend');
-check(overlay.includes('OUTLAST_CHAT_HTTP_BASE'),'Floating chat shares the active chat backend');
 check(overlay.includes('window.OUTLAST_API_BASE'),'Floating chat uses the centralized environment-aware API base');
 check(!overlay.includes('outlast-test-server.onrender.com')&&!overlay.includes('outlast-server.onrender.com'),'Floating chat must not hard-code environment endpoints');
 const routingStart=html.indexOf('<script id="outlast-backend-routing">');

@@ -217,3 +217,49 @@ test('boss slam and pulse damage never bypass the central damage handler', () =>
   assert.ok(!html.includes("else p.hp=Math.max(0,p.hp-18*ramp)"));
   assert.ok(!html.includes("else p.hp=Math.max(0,p.hp-12*ramp)"));
 });
+
+function hazardHarness(mode, player, player2, hazard) {
+  const hits = [];
+  const sandbox = {
+    game: { player, player2, pendingMapHazards: [hazard] },
+    save: { mode },
+    outlastTakePlayerDamage(target, amount, reason) {
+      hits.push({ target, amount, reason });
+      target.hp = Math.max(0, target.hp - amount);
+    },
+    Math
+  };
+  vm.createContext(sandbox);
+  const fn = extractFunction(html, 'resolvePendingMapHazards');
+  vm.runInContext(fn + '; globalThis.__resolveHazards = resolvePendingMapHazards;', sandbox);
+  return { sandbox, hits, resolve: sandbox.__resolveHazards };
+}
+
+test('stationary player outside a resolved map hazard takes no damage', () => {
+  const player = { x: 120, y: 120, hp: 100, r: 18 };
+  const h = hazardHarness('Survival', player, null, { x: 700, y: 600, r: 78, damage: 30, remaining: 0.01 });
+  h.resolve(0.02);
+  assert.equal(player.hp, 100);
+  assert.equal(h.hits.length, 0);
+  assert.equal(h.sandbox.game.pendingMapHazards.length, 0);
+});
+
+test('a player inside a resolved map hazard receives exactly one damage event', () => {
+  const player = { x: 300, y: 250, hp: 100, r: 18 };
+  const h = hazardHarness('Survival', player, null, { x: 300, y: 250, r: 78, damage: 30, remaining: 0.01 });
+  h.resolve(0.02);
+  assert.equal(player.hp, 70);
+  assert.equal(h.hits.length, 1);
+  assert.equal(h.hits[0].reason, 'map hazard');
+});
+
+test('1v1 Arena hazard damage routes both affected players through the shared handler', () => {
+  const p1 = { x: 300, y: 250, hp: 100, r: 18 };
+  const p2 = { x: 320, y: 250, hp: 100, r: 18 };
+  const h = hazardHarness('1v1 Arena', p1, p2, { x: 300, y: 250, r: 78, damage: 30, remaining: 0.01 });
+  h.resolve(0.02);
+  assert.equal(p1.hp, 70);
+  assert.equal(p2.hp, 70);
+  assert.equal(h.hits.length, 2);
+  assert.ok(h.hits.every(event => event.reason === 'map hazard'));
+});

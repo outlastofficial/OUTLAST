@@ -1,6 +1,6 @@
 # OUTLAST
 
-OUTLAST is a static browser game with a separate Node.js server repository. Current tester release: **v4.10.11**.
+OUTLAST is a static browser game with a separate Node.js server repository. Current tester release: **v4.10.12**.
 
 ## Project entry points
 - Game source: `index.html` and root-level JavaScript modules.
@@ -19,10 +19,13 @@ When a newer version is detected, the player sees **UPDATE AVAILABLE — RELOAD 
 ## Tester backend isolation
 The Render tester site is `https://outlast-test.onrender.com` and its backend is `https://outlast-test-server.onrender.com`. `index.html` selects the backend once, before game modules load. Only the production hosts `outlastofficial.github.io` and `outlast-game.onrender.com` use the production backend; unknown preview/local hosts fail safe to the tester backend. Registration, leaderboard, owner, feedback, Discord reward, chat, and multiplayer requests all use the shared `window.OUTLAST_API_BASE`; WebSocket traffic uses `window.OUTLAST_API_WS_BASE`. The regression suite verifies that production API URLs do not appear in feature modules.
 
+## Player damage safety and diagnostics
+All player health loss must go through `outlastTakePlayerDamage` so co-op launch protection, shields, damage modifiers, and other defensive effects are applied consistently. Map hazards, Survival player contact, 1v1 Arena projectiles, and boss slam/pulse abilities are covered by `tests/outlast-quality-control.test.mjs`. The handler keeps a bounded in-memory audit at `window.__outlastDamageAudit` (last 100 events) with timestamp, game time, mode, source, amount, health before/after, and whether the hit was prevented. It does not record player identity or send the audit to a server. Use the audit after a tester run to identify any unexpected health loss.
+
 ## Tests
 Run with Node.js 22:
 ```sh
-node --test tests/outlast-auto-update.test.cjs tests/outlast-auto-update-integration.test.cjs
+node --test tests/outlast-auto-update.test.cjs tests/outlast-auto-update-integration.test.cjs tests/outlast-quality-control.test.mjs
 ```
 The workflow `.github/workflows/outlast-auto-update.yml` runs these checks for relevant changes targeting `testing`.
 

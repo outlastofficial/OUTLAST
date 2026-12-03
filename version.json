@@ -1,5 +1,5 @@
 {
-  "version": "4.10.11",
+  "version": "4.10.12",
   "updatedAt": "2026-12-03",
-  "notes": "Tester build. Includes isolated tester API routing and the player-controlled automatic update checker."
+  "notes": "Tester build. Includes centralized and audited player damage paths, isolated tester API routing, and player-controlled automatic updates."
 }

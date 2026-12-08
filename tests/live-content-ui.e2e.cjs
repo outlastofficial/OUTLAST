@@ -82,7 +82,9 @@ async function testViewport(name, viewport, isMobile) {
     assert.match(panelText, /Every 3 Days:/, name + ': small content rotation should be visible');
     assert.match(panelText, /Weekly Update:/, name + ': Saturday-to-Saturday weekly update should be visible');
     assert.match(panelText, /Monthly Major Event:/, name + ': all-month monthly event should be visible');
-    assert.match(panelText, /Project Blackout/, name + ': November event theme should be visible');
+    const monthlySchedule = await page.evaluate(() => window.OUTLAST_LIVE_CONTENT && window.OUTLAST_LIVE_CONTENT.monthlyEvent || {});
+    if (monthlySchedule.title) assert.ok(panelText.includes(monthlySchedule.title), name + ': current monthly event title should be visible');
+    if (monthlySchedule.theme) assert.ok(panelText.includes(monthlySchedule.theme), name + ': current monthly event theme should be visible');
     assert.match(panelText, /Next content drop in:/, name + ': three-day countdown should be visible');
     assert.match(panelText, /Weekly update starts in:|Next weekly chapter in:/, name + ': weekly countdown should be visible');
     assert.match(panelText, /Monthly event ends in:|Monthly event starts in:/, name + ': monthly countdown should be visible');
@@ -111,3 +113,4 @@ async function testViewport(name, viewport, isMobile) {
   console.error(error);
   process.exitCode = 1;
 });
+

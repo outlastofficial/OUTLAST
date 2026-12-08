@@ -267,8 +267,8 @@ test('1v1 Arena hazard damage routes both affected players through the shared ha
 
 test('enemy contact damage uses actual enemy-to-player distance, not navigation waypoint distance', () => {
   const update = extractFunction(html, 'update');
-  assert.match(update, /if\\(outlastEnemyTouchesPlayer\\(e,p\\)\\)/);
-  assert.doesNotMatch(update, /if\\(d<e\\.r\\+p\\.r\\)/);
+  assert.ok(update.includes('if(outlastEnemyTouchesPlayer(e,p))'));
+  assert.ok(!update.includes('if(d<e.r+p.r)'));
 
   const contact = extractFunction(html, 'outlastEnemyTouchesPlayer');
   const sandbox = {};

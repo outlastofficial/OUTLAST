@@ -24,3 +24,8 @@ assert.match(source, /Next content drop in/);
 assert.match(source, /Weekly update starts in|Next weekly chapter in/);
 assert.match(source, /Monthly event ends in|Monthly event starts in/);
 assert.match(source, /window\.setInterval\(updateCountdowns, 1000\)/);
+
+assert.match(source, /monthly\.title \|\| 'Monthly Finale'/);
+assert.match(source, /monthly\.theme \|\| 'Monthly outbreak'/);
+console.log('Live content schedule assertions use current server data.');
+

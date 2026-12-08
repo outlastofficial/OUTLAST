@@ -1,6 +1,6 @@
 # OUTLAST
 
-OUTLAST is a static browser game with a separate Node.js server repository. Current tester release: **v4.10.12**.
+OUTLAST is a static browser game with a separate Node.js server repository. Current tester release: **v4.10.14**.
 
 ## Project entry points
 - Game source: `index.html` and root-level JavaScript modules.
@@ -12,7 +12,7 @@ OUTLAST is a static browser game with a separate Node.js server repository. Curr
 ## Automatic update behavior
 The page build is identified by the `outlast-build` and `build-version` metadata in `index.html`. The same-origin `version.json` advertises the latest deployed game version. `outlast-auto-update.js` checks it on page load, every 60 seconds, when the tab becomes visible, and when the browser reconnects. Requests use no-cache settings and a cache-busting query.
 
-When a newer version is detected, the player sees **UPDATE AVAILABLE — RELOAD PAUSED**. The game never reloads or redirects automatically. The player chooses **RELOAD NOW** or **LATER**; a dismissed version is suppressed for that browser session. A failed manifest request is non-fatal and does not stop gameplay.
+When a newer version is detected, the player sees **UPDATE AVAILABLE — RELOAD PAUSED**. The game never reloads or redirects automatically. The player chooses **RELOAD NOW** or **LATER**; a dismissed version is suppressed for that browser session. **RELOAD NOW** navigates to the same page with a versioned cache-busting query parameter while preserving existing query values and the fragment, then falls back to a normal reload if URL replacement is unavailable. A failed manifest request is non-fatal and does not stop gameplay.
 
 **Every release must update `version.json` to exactly match the `index.html` build metadata.** The automatic-update regression workflow checks the match. Also update the visible version marker, Update Log, How To, and this README after every release.
 

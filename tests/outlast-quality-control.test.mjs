@@ -178,6 +178,30 @@ test('Survival player contact routes both players through the central handler', 
   assert.doesNotMatch(html, /p2\.hp\s*=\s*Math\.max\(0,p2\.hp-p\.damage\*\.35\*dt\)/);
 });
 
+test('zombie contact uses actual positions and not the navigation waypoint distance', () => {
+  const contact = extractFunction(html, 'outlastApplyEnemyContactDamage');
+  const hits = [];
+  const sandbox = { outlastTakePlayerDamage(player, amount, reason) { hits.push({ player, amount, reason }); player.hp -= amount; } };
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(html, 'outlastHasPlayerContact') + '\n' + contact +
+    '; globalThis.__applyContactDamage = outlastApplyEnemyContactDamage;', sandbox);
+  const player = { x: 400, y: 300, r: 20, hp: 100, armor: 1 };
+  assert.equal(sandbox.__applyContactDamage({ x: 800, y: 600, r: 18, damage: 24 }, player, 1), false,
+    'a stationary player far from the zombie must not take contact damage');
+  assert.equal(player.hp, 100);
+  assert.equal(hits.length, 0);
+  assert.equal(sandbox.__applyContactDamage({ x: 439, y: 300, r: 20, damage: 24 }, player, 1), true,
+    'overlapping collision circles still count as contact');
+  assert.equal(player.hp, 76);
+  assert.equal(hits.length, 1, 'a single contact should cause exactly one damage event');
+  assert.equal(hits[0].reason, 'enemy contact');
+  const update = extractFunction(html, 'update');
+  assert.match(update, /outlastApplyEnemyContactDamage\(e,p,dt\)/,
+    'enemy health damage must use the tested actual-position contact check');
+  assert.doesNotMatch(update, /if\(d<e\.r\+p\.r\)/,
+    'navigation distance must not be used as collision distance');
+});
+
 test('damage audit records source, mode, amount, and before/after health', () => {
   const h = damageHarness({ time: 20, coop: true });
   h.damage(h.player, 25, 'qa source');

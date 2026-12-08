@@ -263,3 +263,10 @@ test('1v1 Arena hazard damage routes both affected players through the shared ha
   assert.equal(h.hits.length, 2);
   assert.ok(h.hits.every(event => event.reason === 'map hazard'));
 });
+
+
+test('enemy contact damage uses actual enemy-to-player distance, not navigation waypoint distance', () => {
+  const update = extractFunction(html, 'update');
+  assert.match(update, /if\\(Math\\.hypot\\(e\\.x-p\\.x,e\\.y-p\\.y\\)<e\\.r\\+p\\.r\\)/);
+  assert.doesNotMatch(update, /if\\(d<e\\.r\\+p\\.r\\)/);
+});

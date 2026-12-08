@@ -9,11 +9,11 @@ const rarityScales={
   Epic:1.6,
   Legendary:1.9,
   Mythic:2.25,
-  Divine:2.7,
-  Celestial:3.2,
-  Transcendent:3.8,
-  Eternal:4.6,
-  Omega:5.5
+  Divine:4,
+  Celestial:4.8,
+  Transcendent:5.6,
+  Eternal:6.8,
+  Omega:8
 };
 
 for(const [rarity,mult] of Object.entries(rarityScales)){
@@ -34,15 +34,15 @@ assert(html.includes('outlastOmegaShieldBlock(amount)'),'the shared damage bound
 assert(html.includes("Number(player.shield||0)>0"),'temporary shield must absorb incoming hits');
 assert(html.includes('function outlastGrantTempShield(seconds)'),'temporary shield grants must use one shared efficiency-aware helper');
 assert(html.includes("Number(p.shield||0)>0)p.shield=Math.max(0,Number(p.shield)-dt)"),'temporary shield must expire instead of becoming permanent');
-assert(html.includes('outlastTakePlayerDamage(game.player,hz.damage'),'map hazards must respect Omega Shield');
+assert(html.includes("outlastTakePlayerDamage(target,h.damage,'map hazard')"),'map hazards must use the shared damage handler');
 assert(html.includes('outlastTakePlayerDamage(p,b.dmg'),'enemy projectiles must respect Omega Shield');
 assert(html.includes('outlastTakePlayerDamage(p,p2.damage*.8*dt'),'player-contact damage must respect Omega Shield');
 
 assert(html.includes('id="outlast-mandatory-update-check"'),'mandatory update check must exist');
-assert(html.includes('outlast_update_ack_v3.36.1'),'update acknowledgement must be versioned');
-assert(html.includes("const BUILD='3.36.1'"),'mandatory updater must use the current release version');
-assert(html.includes('RELOAD TO UPDATE'),'a newer served version must offer cache-busting reload');
-assert(html.includes('UPDATE CHECK REQUIRED')||html.includes('OUTLAST UPDATE CHECK'),'the update check must gate the page until acknowledged');
-assert(html.includes('outlast-v3361-final-marker'),'release marker must identify v3.36.1');
+assert(html.includes('<meta name="outlast-build" content="4.10.14">'),'release metadata must match the current build');
+assert(html.includes('outlast-auto-update.js?v=4.10.14'),'automatic updater must be cache-versioned with the release');
+assert(html.includes('RELOAD NOW'),'a newer served version must offer a player-controlled reload');
+assert(html.includes('UPDATE AVAILABLE — RELOAD PAUSED'),'the update check must wait for player action');
 
 console.log('v3.36.1 rarity, shield, and mandatory-update regression checks passed');
+

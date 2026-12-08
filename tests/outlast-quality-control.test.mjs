@@ -263,3 +263,20 @@ test('1v1 Arena hazard damage routes both affected players through the shared ha
   assert.equal(h.hits.length, 2);
   assert.ok(h.hits.every(event => event.reason === 'map hazard'));
 });
+
+
+test('enemy contact damage uses actual enemy-to-player distance, not navigation waypoint distance', () => {
+  const update = extractFunction(html, 'update');
+  assert.ok(update.includes('if(outlastEnemyTouchesPlayer(e,p))'));
+  assert.ok(!update.includes('if(d<e.r+p.r)'));
+
+  const contact = extractFunction(html, 'outlastEnemyTouchesPlayer');
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(contact + '; globalThis.__touch = outlastEnemyTouchesPlayer;', sandbox);
+
+  // The navigation waypoint can be close to an enemy while the player is far away.
+  assert.equal(sandbox.__touch({ x: 100, y: 100, r: 20 }, { x: 700, y: 700, r: 18 }), false);
+  // Real overlap must still count as contact.
+  assert.equal(sandbox.__touch({ x: 300, y: 300, r: 20 }, { x: 337, y: 300, r: 18 }), true);
+});

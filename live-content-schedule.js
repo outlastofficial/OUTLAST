@@ -33,7 +33,7 @@
   }
   function validateSchedule(data) {
     if (!data || typeof data !== 'object') return 'Live schedule response was incomplete';
-    var serverTime = Date.parse(data.serverTime);
+    var serverTime = parseTimestamp(data.serverTime);
     if (!Number.isFinite(serverTime) || serverTime <= 0) return 'Live schedule returned an invalid server time';
     var groups = [
       { name: 'smallAddition', value: data.smallAddition, fields: ['startsAt', 'endsAt', 'nextAt'] },
@@ -144,7 +144,7 @@
     if (!panelBody) return;
     panelBody.textContent = '';
     countdownTargets = [];
-    serverClockOffset = Date.parse(data.serverTime) - Date.now();
+    serverClockOffset = parseTimestamp(data.serverTime) - Date.now();
     if (!Number.isFinite(serverClockOffset)) serverClockOffset = 0;
     var small = data.smallAddition || {};
     var smallCard = section('Every 3 Days: ' + (small.title || 'New Field Addition'), 'Cycle ' + (small.cycle || '?'), small.description || 'A new field report is being prepared.');
@@ -174,7 +174,7 @@
     }
     panelBody.appendChild(monthlyCard);
     statusLine.className = 'olc-footer';
-    statusLine.textContent = 'Server schedule: ' + dateText(Date.parse(data.serverTime)) + ' • Times shown in your local timezone; unlocks are controlled by server time.';
+    statusLine.textContent = 'Server schedule: ' + dateText(data.serverTime) + ' • Times shown in your local timezone; unlocks are controlled by server time.';
     updateCountdowns();
     window.OUTLAST_LIVE_CONTENT = data;
   }

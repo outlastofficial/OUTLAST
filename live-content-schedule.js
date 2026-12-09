@@ -3,11 +3,7 @@
   if (window.__OUTLAST_LIVE_CONTENT_UI__) return;
   window.__OUTLAST_LIVE_CONTENT_UI__ = true;
 
-  var host = String(window.location && window.location.hostname || '').toLowerCase();
-  var isTester = host === 'outlast-test.onrender.com' || host.indexOf('outlast-test-') === 0;
-  var API = isTester
-    ? 'https://outlast-test-server.onrender.com/api/live-content'
-    : 'https://outlast-server.onrender.com/api/live-content';
+  var API = String(window.OUTLAST_API_BASE || '').replace(/\/+$/, '') + '/api/live-content';
   var overlay = null, panelBody = null, statusLine = null;
   var serverClockOffset = 0, countdownTargets = [];
 

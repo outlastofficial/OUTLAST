@@ -3,8 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '..', 'live-content-schedule.js'), 'utf8');
 
-assert.match(source, /outlast-test-server\.onrender\.com\/api\/live-content/);
-assert.match(source, /outlast-server\.onrender\.com\/api\/live-content/);
+assert.match(source, /var API = String\(window\.OUTLAST_API_BASE/);
+assert.match(source, /\/api\/live-content/);
+assert.doesNotMatch(source, /outlast-test-server\.onrender\.com|outlast-server\.onrender\.com/);
+assert.doesNotMatch(source, /var host\s*=|var isTester\s*=/);
 assert.match(source, /5 \* 60 \* 1000/);
 assert.match(source, /v4\.9\.5 — Live Event Countdowns/);
 assert.match(source, /How does the OUTLAST Live Content schedule work\?/);
@@ -28,4 +30,3 @@ assert.match(source, /window\.setInterval\(updateCountdowns, 1000\)/);
 assert.match(source, /monthly\.title \|\| 'Monthly Finale'/);
 assert.match(source, /monthly\.theme \|\| 'Monthly outbreak'/);
 console.log('Live content schedule assertions use current server data.');
-

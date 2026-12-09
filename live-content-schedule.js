@@ -4,10 +4,13 @@
   window.__OUTLAST_LIVE_CONTENT_UI__ = true;
 
   var host = String(window.location && window.location.hostname || '').toLowerCase();
-  var isTester = host === 'outlast-test.onrender.com' || host.indexOf('outlast-test-') === 0;
-  var API = isTester
-    ? 'https://outlast-test-server.onrender.com/api/live-content'
-    : 'https://outlast-server.onrender.com/api/live-content';
+  var PRODUCTION_HOSTS = ['outlastofficial.github.io', 'outlast-game.onrender.com'];
+  var isProductionHost = PRODUCTION_HOSTS.indexOf(host) !== -1;
+  // Production is opt-in by exact hostname. Local, preview, tester, and unknown hosts
+  // always use the isolated tester backend, matching the repository's isolation policy.
+  var API = isProductionHost
+    ? 'https://outlast-server.onrender.com/api/live-content'
+    : 'https://outlast-test-server.onrender.com/api/live-content';
   var overlay = null, panelBody = null, statusLine = null;
   var serverClockOffset = 0, countdownTargets = [];
 
@@ -17,10 +20,47 @@
     if (text !== undefined && text !== null) node.textContent = String(text);
     return node;
   }
+  function parseTimestamp(value) {
+    if (value === null || value === undefined || value === '') return null;
+    var numeric = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
+    var timestamp = numeric ? Number(value) : Date.parse(value);
+    return Number.isFinite(timestamp) && timestamp > 0 ? timestamp : null;
+  }
   function dateText(value) {
-    var n = Number(value);
-    if (!Number.isFinite(n) || n <= 0) return 'Not scheduled';
-    return new Date(n).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    var timestamp = parseTimestamp(value);
+    if (timestamp === null) return 'Not scheduled';
+    return new Date(timestamp).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  function validateSchedule(data) {
+    if (!data || typeof data !== 'object') return 'Live schedule response was incomplete';
+    var serverTime = parseTimestamp(data.serverTime);
+    if (!Number.isFinite(serverTime) || serverTime <= 0) return 'Live schedule returned an invalid server time';
+    var groups = [
+      { name: 'smallAddition', value: data.smallAddition, fields: ['startsAt', 'endsAt', 'nextAt'] },
+      { name: 'weeklyEvent', value: data.weeklyEvent, fields: ['startsAt', 'endsAt', 'nextAt'] },
+      { name: 'monthlyEvent', value: data.monthlyEvent, fields: ['startsAt', 'endsAt', 'nextAt'] }
+    ];
+    for (var i = 0; i < groups.length; i++) {
+      var group = groups[i];
+      if (!group.value || typeof group.value !== 'object') return 'Live schedule response was incomplete';
+      var start = null, end = null;
+      for (var j = 0; j < group.fields.length; j++) {
+        var field = group.fields[j], value = group.value[field];
+        if (value !== undefined && value !== null && value !== '' && parseTimestamp(value) === null) {
+          return 'Live schedule contains an invalid ' + group.name + '.' + field + ' timestamp';
+        }
+        if (field === 'startsAt' && value !== undefined && value !== null && value !== '') start = parseTimestamp(value);
+        if (field === 'endsAt' && value !== undefined && value !== null && value !== '') end = parseTimestamp(value);
+      }
+      if (start !== null && end !== null && end < start) return 'Live schedule has an event ending before it starts';
+    }
+    ['nextSmallAdditionAt', 'nextWeeklyEventAt', 'nextMonthlyEventAt'].forEach(function (field) {
+      var value = data[field];
+      if (value !== undefined && value !== null && value !== '' && parseTimestamp(value) === null) {
+        throw new Error('Live schedule contains an invalid ' + field + ' timestamp');
+      }
+    });
+    return null;
   }
   function formatCountdown(milliseconds) {
     var total = Math.max(0, Math.floor(milliseconds / 1000));
@@ -33,8 +73,8 @@
   function addCountdown(card, label, timestamp) {
     var line = el('div', 'olc-meta olc-countdown', label + ': calculating…');
     card.appendChild(line);
-    var at = Number(timestamp);
-    if (Number.isFinite(at) && at > 0) countdownTargets.push({ node: line, label: label, at: at });
+    var at = parseTimestamp(timestamp);
+    if (at !== null) countdownTargets.push({ node: line, label: label, at: at });
     else line.textContent = label + ': Not scheduled';
   }
   function updateCountdowns() {
@@ -104,7 +144,8 @@
     if (!panelBody) return;
     panelBody.textContent = '';
     countdownTargets = [];
-    serverClockOffset = Date.parse(data.serverTime) - Date.now();
+    serverClockOffset = parseTimestamp(data.serverTime) - Date.now();
+    if (!Number.isFinite(serverClockOffset)) serverClockOffset = 0;
     var small = data.smallAddition || {};
     var smallCard = section('Every 3 Days: ' + (small.title || 'New Field Addition'), 'Cycle ' + (small.cycle || '?'), small.description || 'A new field report is being prepared.');
     smallCard.appendChild(el('div', 'olc-meta', (small.category || 'New content') + ' • Available: ' + dateText(small.startsAt) + ' → ' + dateText(small.endsAt)));
@@ -133,7 +174,7 @@
     }
     panelBody.appendChild(monthlyCard);
     statusLine.className = 'olc-footer';
-    statusLine.textContent = 'Server schedule: ' + dateText(Date.parse(data.serverTime)) + ' • Times shown in your local timezone; unlocks are controlled by server time.';
+    statusLine.textContent = 'Server schedule: ' + dateText(data.serverTime) + ' • Times shown in your local timezone; unlocks are controlled by server time.';
     updateCountdowns();
     window.OUTLAST_LIVE_CONTENT = data;
   }
@@ -142,7 +183,9 @@
       var response = await fetch(API, { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('Live schedule unavailable (' + response.status + ')');
       var data = await response.json();
-      if (!data || !data.ok || !data.smallAddition || !data.weeklyEvent || !data.monthlyEvent) throw new Error('Live schedule response was incomplete');
+      if (!data || !data.ok) throw new Error('Live schedule response was incomplete');
+      var validationError = validateSchedule(data);
+      if (validationError) throw new Error(validationError);
       render(data);
       return data;
     } catch (error) {

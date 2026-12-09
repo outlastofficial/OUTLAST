@@ -29,3 +29,15 @@ assert.match(source, /monthly\.title \|\| 'Monthly Finale'/);
 assert.match(source, /monthly\.theme \|\| 'Monthly outbreak'/);
 console.log('Live content schedule assertions use current server data.');
 
+
+assert.match(source, /PRODUCTION_HOSTS = \['outlastofficial\.github\.io', 'outlast-game\.onrender\.com'\]/);
+assert.match(source, /var isProductionHost = PRODUCTION_HOSTS\.indexOf\(host\) !== -1/);
+assert.match(source, /: 'https:\/\/outlast-test-server\.onrender\.com\/api\/live-content'/);
+assert.doesNotMatch(source, /var API = isTester[\s\S]*?: 'https:\/\/outlast-server\.onrender\.com/);
+assert.match(source, /function parseTimestamp\(value\)/);
+assert.match(source, /function validateSchedule\(data\)/);
+assert.match(source, /invalid server time/);
+assert.match(source, /invalid ' \+ group\.name \+ '\.' \+ field \+ ' timestamp/);
+assert.match(source, /event ending before it starts/);
+assert.match(source, /if \(!Number\.isFinite\(serverClockOffset\)\) serverClockOffset = 0/);
+console.log('Live content routing isolation and timestamp validation regressions passed.');

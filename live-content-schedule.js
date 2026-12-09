@@ -22,7 +22,7 @@
   }
   function parseTimestamp(value) {
     if (value === null || value === undefined || value === '') return null;
-    var numeric = typeof value === 'number' || (typeof value === 'string' && /^\\d+(?:\\.\\d+)?$/.test(value.trim()));
+    var numeric = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
     var timestamp = numeric ? Number(value) : Date.parse(value);
     return Number.isFinite(timestamp) && timestamp > 0 ? timestamp : null;
   }

@@ -2,10 +2,10 @@ name: OUTLAST automatic update regression
 on:
   push:
     branches: [testing]
-    paths: [index.html, version.json, outlast-auto-update.js, live-content-schedule.js, tests/live-content-ui.test.js, tests/outlast-auto-update.test.cjs, tests/outlast-auto-update-integration.test.cjs, tests/outlast-quality-control.test.mjs, .github/workflows/outlast-auto-update.yml]
+    paths: [index.html, version.json, outlast-auto-update.js, live-content-schedule.js, tests/live-content-ui.test.js, tests/outlast-update-calendar.test.mjs, tests/outlast-auto-update.test.cjs, tests/outlast-auto-update-integration.test.cjs, tests/outlast-quality-control.test.mjs, .github/workflows/outlast-auto-update.yml]
   pull_request:
     branches: [testing]
-    paths: [index.html, version.json, outlast-auto-update.js, live-content-schedule.js, tests/live-content-ui.test.js, tests/outlast-auto-update.test.cjs, tests/outlast-auto-update-integration.test.cjs, tests/outlast-quality-control.test.mjs, .github/workflows/outlast-auto-update.yml]
+    paths: [index.html, version.json, outlast-auto-update.js, live-content-schedule.js, tests/live-content-ui.test.js, tests/outlast-update-calendar.test.mjs, tests/outlast-auto-update.test.cjs, tests/outlast-auto-update-integration.test.cjs, tests/outlast-quality-control.test.mjs, .github/workflows/outlast-auto-update.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,4 +18,4 @@ jobs:
         with:
           node-version: 22
       - name: Run automatic update regressions
-        run: node --test tests/outlast-auto-update.test.cjs tests/outlast-auto-update-integration.test.cjs tests/outlast-quality-control.test.mjs tests/live-content-ui.test.js
+        run: node --test tests/outlast-auto-update.test.cjs tests/outlast-auto-update-integration.test.cjs tests/outlast-quality-control.test.mjs tests/live-content-ui.test.js tests/outlast-update-calendar.test.mjs

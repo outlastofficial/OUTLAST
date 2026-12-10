@@ -144,7 +144,7 @@
       grid.appendChild(label);
     });
     var serverTime = parseTimestamp(data && data.serverTime) || Date.now();
-    if (!calendarMonth) calendarMonth = new Date(serverTime.getFullYear ? serverTime.getFullYear() : serverTime);
+    if (!calendarMonth) calendarMonth = new Date(serverTime);
     var year = calendarMonth.getFullYear(), month = calendarMonth.getMonth();
     monthLabel.textContent = new Date(year, month, 1).toLocaleDateString([], { month: 'long', year: 'numeric' });
     card.setAttribute('aria-label', 'Update calendar for ' + monthLabel.textContent);

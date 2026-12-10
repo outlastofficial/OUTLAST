@@ -32,7 +32,7 @@ function calendarEvents(data, now) {
   const fn = extractFunction('buildCalendarEvents');
   const sandbox = { Date, Number, String, Array, Math };
   const code = fn + '; globalThis.buildCalendarEvents = buildCalendarEvents;';
-  return import('node:vm').then(({ default: vm }) => {
+  return import('node:vm').then(vm => {
     vm.createContext(sandbox);
     vm.runInContext(code, sandbox);
     return sandbox.buildCalendarEvents(data, now);
@@ -47,8 +47,8 @@ test('calendar converts the existing three live schedule groups into dated entri
     monthlyEvent: { title: 'Winter Event', startsAt: now - 86400000, endsAt: now + 2500000000, active: true }
   };
   const events = await calendarEvents(data, now);
-  assert.deepEqual(events.map(item => item.title), ['Field Report', 'Chapter 4', 'Winter Event']);
-  assert.deepEqual(events.map(item => item.status), ['SCHEDULED', 'SCHEDULED', 'LIVE']);
+  assert.deepEqual(Array.from(events, item => item.title), ['Field Report', 'Chapter 4', 'Winter Event']);
+  assert.deepEqual(Array.from(events, item => item.status), ['SCHEDULED', 'SCHEDULED', 'LIVE']);
 });
 
 test('calendar omits schedule groups without a usable date instead of inventing dates', async () => {

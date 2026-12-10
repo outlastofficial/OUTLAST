@@ -12,7 +12,7 @@
     ? 'https://outlast-server.onrender.com/api/live-content'
     : 'https://outlast-test-server.onrender.com/api/live-content';
   var overlay = null, panelBody = null, statusLine = null;
-  var serverClockOffset = 0, countdownTargets = [];
+  var serverClockOffset = 0, countdownTargets = [], calendarMonth = null;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -93,6 +93,97 @@
     card.appendChild(el('p', 'olc-description', description));
     return card;
   }
+
+  function buildCalendarEvents(data, now) {
+    data = data || {};
+    var currentTime = Number(now);
+    if (!Number.isFinite(currentTime)) currentTime = Date.now();
+    var groups = [
+      { key: 'smallAddition', title: 'Three-day addition', item: data.smallAddition || {}, start: (data.smallAddition || {}).startsAt || (data.smallAddition || {}).nextAt || data.nextSmallAdditionAt, end: (data.smallAddition || {}).endsAt },
+      { key: 'weeklyEvent', title: 'Weekly update', item: data.weeklyEvent || {}, start: (data.weeklyEvent || {}).startsAt || (data.weeklyEvent || {}).nextAt || data.nextWeeklyEventAt, end: (data.weeklyEvent || {}).endsAt },
+      { key: 'monthlyEvent', title: 'Monthly event', item: data.monthlyEvent || {}, start: (data.monthlyEvent || {}).startsAt || data.nextMonthlyEventAt, end: (data.monthlyEvent || {}).endsAt }
+    ];
+    var events = [];
+    groups.forEach(function (group) {
+      var start = parseTimestamp(group.start);
+      if (start === null) return;
+      var end = parseTimestamp(group.end);
+      if (end === null || end < start) end = start;
+      var active = group.item.active === true || (start <= currentTime && end >= currentTime);
+      var status = active ? 'LIVE' : (start > currentTime ? 'SCHEDULED' : 'ENDED');
+      var title = String(group.item.title || group.title);
+      events.push({ id: group.key, title: title, kind: group.title, start: start, end: end, status: status });
+    });
+    return events.sort(function (a, b) { return a.start - b.start; });
+  }
+  function renderCalendar(data) {
+    if (!panelBody) return;
+    var previous = panelBody.querySelector('.olc-calendar');
+    if (previous) previous.remove();
+    var card = el('section', 'olc-card olc-calendar');
+    var head = el('div', 'olc-card-head');
+    head.appendChild(el('h3', '', 'OUTLAST UPDATE CALENDAR'));
+    head.appendChild(el('span', 'olc-badge', 'SERVER SCHEDULE'));
+    card.appendChild(head);
+    var toolbar = el('div', 'olc-calendar-toolbar');
+    var previousButton = el('button', 'olc-calendar-nav', '‹');
+    previousButton.type = 'button';
+    previousButton.setAttribute('aria-label', 'Previous month');
+    var monthLabel = el('strong', 'olc-calendar-month', '');
+    var nextButton = el('button', 'olc-calendar-nav', '›');
+    nextButton.type = 'button';
+    nextButton.setAttribute('aria-label', 'Next month');
+    toolbar.append(previousButton, monthLabel, nextButton);
+    card.appendChild(toolbar);
+    var grid = el('div', 'olc-calendar-grid');
+    grid.setAttribute('role', 'grid');
+    var weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    weekdays.forEach(function (day) {
+      var label = el('div', 'olc-calendar-weekday', day);
+      label.setAttribute('role', 'columnheader');
+      grid.appendChild(label);
+    });
+    var serverTime = parseTimestamp(data && data.serverTime) || Date.now();
+    if (!calendarMonth) calendarMonth = new Date(serverTime);
+    var year = calendarMonth.getFullYear(), month = calendarMonth.getMonth();
+    monthLabel.textContent = new Date(year, month, 1).toLocaleDateString([], { month: 'long', year: 'numeric' });
+    card.setAttribute('aria-label', 'Update calendar for ' + monthLabel.textContent);
+    var events = buildCalendarEvents(data, serverTime);
+    var firstDay = new Date(year, month, 1).getDay();
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    for (var blank = 0; blank < firstDay; blank++) {
+      var emptyCell = el('div', 'olc-calendar-day olc-calendar-empty');
+      emptyCell.setAttribute('aria-hidden', 'true');
+      grid.appendChild(emptyCell);
+    }
+    for (var dayNumber = 1; dayNumber <= daysInMonth; dayNumber++) {
+      var cell = el('div', 'olc-calendar-day');
+      cell.setAttribute('role', 'gridcell');
+      var date = new Date(year, month, dayNumber);
+      cell.setAttribute('aria-label', date.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }));
+      cell.appendChild(el('span', 'olc-calendar-date', dayNumber));
+      var dayStart = date.getTime(), dayEnd = dayStart + 86400000;
+      events.forEach(function (event) {
+        if (event.start >= dayEnd || event.end < dayStart) return;
+        var chip = el('span', 'olc-calendar-event olc-event-' + event.status.toLowerCase(), event.title);
+        chip.title = event.kind + ' • ' + event.status + ' • ' + dateText(event.start);
+        cell.appendChild(chip);
+      });
+      grid.appendChild(cell);
+    }
+    card.appendChild(grid);
+    card.appendChild(el('p', 'olc-calendar-legend', 'Scheduled = upcoming • Live = active now • Ended = completed'));
+    previousButton.addEventListener('click', function () {
+      calendarMonth = new Date(year, month - 1, 1);
+      renderCalendar(data);
+    });
+    nextButton.addEventListener('click', function () {
+      calendarMonth = new Date(year, month + 1, 1);
+      renderCalendar(data);
+    });
+    panelBody.insertBefore(card, panelBody.firstChild);
+  }
+
   function syncReleaseBadge() {
     var meta = document.querySelector('meta[name="outlast-build"]') || document.querySelector('meta[name="build-version"]');
     var build = String(meta && meta.getAttribute('content') || '').replace(/^v/i, '').trim();
@@ -108,9 +199,10 @@
     if (overlay) return overlay;
     var style = el('style');
     style.textContent = '#outlastLiveContentButton{position:fixed;left:12px;top:12px;z-index:119;border:1px solid #39708d;border-radius:11px;padding:9px 12px;background:linear-gradient(135deg,#102b3b,#101923);color:#eaf7ff;font:800 12px Arial;letter-spacing:.04em;box-shadow:0 5px 18px #0008;cursor:pointer}#outlastLiveContentButton:hover{filter:brightness(1.15)}#outlastLiveContentOverlay{position:fixed;inset:0;z-index:130000;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(2,7,12,.84);backdrop-filter:blur(6px);font-family:Arial,sans-serif;color:#f3f8fc}#outlastLiveContentOverlay .olc-shell{width:min(760px,96vw);max-height:88vh;overflow:auto;box-sizing:border-box;padding:20px;border:1px solid #31536b;border-radius:20px;background:linear-gradient(145deg,#142333,#09121b);box-shadow:0 24px 80px #000a}#outlastLiveContentOverlay .olc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}#outlastLiveContentOverlay h2{margin:0 0 5px;font-size:26px}#outlastLiveContentOverlay .olc-sub{margin:0;color:#8faabd;font-size:12px}#outlastLiveContentOverlay .olc-close{border:1px solid #405d72;border-radius:9px;padding:8px 11px;background:#172b3b;color:#fff;font-weight:800;cursor:pointer}#outlastLiveContentOverlay .olc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#outlastLiveContentOverlay .olc-card{min-width:0;padding:13px;border:1px solid #2a4356;border-radius:14px;background:linear-gradient(145deg,#101d29,#0c151e)}#outlastLiveContentOverlay .olc-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}#outlastLiveContentOverlay h3{margin:0;font-size:15px;color:#e5f4ff}#outlastLiveContentOverlay .olc-badge{flex:none;padding:4px 7px;border-radius:999px;border:1px solid #3b6b89;background:#142d40;color:#8fd4ff;font-size:10px;font-weight:900;text-transform:uppercase}#outlastLiveContentOverlay .olc-description{color:#bdcbd6;font-size:13px;line-height:1.45;margin:10px 0}#outlastLiveContentOverlay .olc-meta{color:#8199aa;font-size:11px;line-height:1.6}#outlastLiveContentOverlay .olc-countdown{margin-top:7px;color:#8fd4ff;font-weight:800;letter-spacing:.02em}#outlastLiveContentOverlay .olc-month{grid-column:1/-1}#outlastLiveContentOverlay .olc-recap{margin:8px 0 0;padding-left:19px;color:#cbd8e2;font-size:12px;line-height:1.65}#outlastLiveContentOverlay .olc-footer{margin-top:12px;color:#7890a2;font-size:11px}#outlastLiveContentOverlay .olc-error{color:#ffb5a8}@media(max-width:600px){#outlastLiveContentOverlay .olc-grid{grid-template-columns:1fr}#outlastLiveContentOverlay .olc-month{grid-column:auto}#outlastLiveContentOverlay .olc-shell{padding:15px}#outlastLiveContentOverlay h2{font-size:22px}}';
+    style.textContent += '#outlastLiveContentOverlay .olc-calendar{grid-column:1/-1}#outlastLiveContentOverlay .olc-calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}#outlastLiveContentOverlay .olc-calendar-month{color:#dceeff;font-size:15px}#outlastLiveContentOverlay .olc-calendar-nav{padding:5px 12px;border:1px solid #35536b;border-radius:8px;background:#142a3b;color:#dff4ff;font-size:20px;line-height:1;box-shadow:none;cursor:pointer}#outlastLiveContentOverlay .olc-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#outlastLiveContentOverlay .olc-calendar-weekday{text-align:center;color:#829bad;font-size:10px;font-weight:800;padding:5px 0}#outlastLiveContentOverlay .olc-calendar-day{min-height:74px;min-width:0;padding:5px;border:1px solid #263e51;border-radius:8px;background:#0c1721;overflow:hidden}#outlastLiveContentOverlay .olc-calendar-empty{background:transparent;border-color:transparent}#outlastLiveContentOverlay .olc-calendar-date{display:block;color:#c9d9e7;font-size:11px;font-weight:900;margin-bottom:4px}#outlastLiveContentOverlay .olc-calendar-event{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:3px 0;padding:3px 4px;border-radius:4px;font-size:9px;font-weight:800;background:#183047;color:#a9dfff}#outlastLiveContentOverlay .olc-event-live{background:#17402e;color:#a4f0c1}#outlastLiveContentOverlay .olc-event-ended{background:#303944;color:#a9b5c0}#outlastLiveContentOverlay .olc-calendar-legend{margin:9px 0 0;color:#8ca2b3;font-size:10px}@media(max-width:600px){#outlastLiveContentOverlay .olc-calendar-grid{gap:2px}#outlastLiveContentOverlay .olc-calendar-day{min-height:58px;padding:3px;border-radius:5px}#outlastLiveContentOverlay .olc-calendar-event{font-size:8px;padding:2px}}';
     document.head.appendChild(style);
 
-    var button = el('button', '', '📡 LIVE CONTENT');
+    var button = el('button', '', '🗓️ UPDATE CALENDAR');
     button.id = 'outlastLiveContentButton';
     button.type = 'button';
     button.setAttribute('aria-haspopup', 'dialog');
@@ -125,8 +217,8 @@
     var shell = el('div', 'olc-shell');
     var top = el('div', 'olc-top');
     var heading = el('div');
-    heading.appendChild(el('h2', '', '📡 OUTLAST LIVE OPERATIONS'));
-    heading.appendChild(el('p', 'olc-sub', 'Live countdowns • Fresh content every 3 days • Saturday-to-Saturday weekly updates • Monthly finales'));
+    heading.appendChild(el('h2', '', '🗓️ OUTLAST UPDATE CALENDAR'));
+    heading.appendChild(el('p', 'olc-sub', 'Month view • Three-day additions • Saturday-to-Saturday weekly updates • Monthly events'));
     var close = el('button', 'olc-close', 'CLOSE');
     close.type = 'button';
     close.addEventListener('click', closePanel);
@@ -144,6 +236,7 @@
     if (!panelBody) return;
     panelBody.textContent = '';
     countdownTargets = [];
+    renderCalendar(data);
     serverClockOffset = parseTimestamp(data.serverTime) - Date.now();
     if (!Number.isFinite(serverClockOffset)) serverClockOffset = 0;
     var small = data.smallAddition || {};
@@ -214,6 +307,12 @@
     refresh();
     window.OUTLAST_LIVE_CONTENT_REFRESH = refresh;
     window.setInterval(updateCountdowns, 1000);
+    if (typeof updates !== 'undefined' && Array.isArray(updates) && !updates.some(function (item) { return item && String(item[0]).indexOf('v4.10.15 — Update Calendar') === 0; })) {
+      updates.unshift(['v4.10.15 — Update Calendar', 'Added a month-by-month in-game update calendar using the existing server-synchronized live schedule. Upcoming three-day additions, weekly chapters, and monthly events show their scheduled, live, or ended status.']);
+    }
+    if (typeof helpArticles !== 'undefined' && Array.isArray(helpArticles) && !helpArticles.some(function (item) { return item && item[0] === 'How do I use the OUTLAST Update Calendar?'; })) {
+      helpArticles.unshift(['How do I use the OUTLAST Update Calendar?', 'Updates & Events', 'Open UPDATE CALENDAR from the game screen to view scheduled three-day additions, Saturday-to-Saturday weekly updates, and monthly events in a month grid. Use the left and right arrows to move between months. The calendar uses the existing live-content server schedule; it does not display unapproved ideas as confirmed updates. Event status is shown as Scheduled, Live, or Ended. Dates are displayed in your local timezone and unlocks remain controlled by server time.']);
+    }
     if (typeof updates !== 'undefined' && Array.isArray(updates) && !updates.some(function (item) { return item && String(item[0]).indexOf('v4.9.5 — Live Event Countdowns') === 0; })) {
       updates.unshift(['v4.9.5 — Live Event Countdowns', 'Added live server-synchronized countdowns for the next three-day content drop, next Saturday chapter, and monthly event transition. The existing schedule, saves, and leaderboards are unchanged.']);
     }

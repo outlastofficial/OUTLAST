@@ -1,5 +1,5 @@
 {
-  "version": "4.10.14",
-  "updatedAt": "2026-12-08",
-  "notes": "Tester build. Fixes false zombie-contact damage from navigation-waypoint distances; player-controlled updates remain cache-busted."
+  "version": "4.10.15",
+  "updatedAt": "2026-12-10",
+  "notes": "Tester build. Adds a month-by-month in-game update calendar backed by the existing server-synchronized live-content schedule."
 }

@@ -4942,7 +4942,7 @@ if(!save.coinPurchases)save.coinPurchases={};
 /* OUTLAST ONLINE SERVER + ROOMS */
 setTimeout(()=>{if(typeof syncFeedbackToServer==='function')syncFeedbackToServer();},1500);
 
-function outlastChatBackendForHost(){return{http:window.OUTLAST_API_BASE,ws:window.OUTLAST_API_WS_BASE};} const OUTLAST_CHAT_BACKEND=outlastChatBackendForHost(window.location&&window.location.hostname); const OUTLAST_SERVER_URL=OUTLAST_CHAT_BACKEND.ws; const OUTLAST_HTTP_URL=OUTLAST_CHAT_BACKEND.http; window.OUTLAST_CHAT_HTTP_BASE=OUTLAST_HTTP_URL; window.OUTLAST_CHAT_SERVER_URL=OUTLAST_SERVER_URL; window.OUTLAST_CHAT_BACKEND_FOR_HOST=outlastChatBackendForHost;
+function outlastChatBackendForHost(host){var name=String(host||window.location&&window.location.hostname||'').toLowerCase();var production=name==='outlastofficial.github.io'||name==='outlast-game.onrender.com';var base=production?'https://outlast-server.onrender.com':'https://outlast-test-server.onrender.com';return{http:base,ws:base.replace(/^https:/,'wss:')};} const OUTLAST_CHAT_BACKEND=outlastChatBackendForHost(window.location&&window.location.hostname); const OUTLAST_SERVER_URL=OUTLAST_CHAT_BACKEND.ws; const OUTLAST_HTTP_URL=OUTLAST_CHAT_BACKEND.http; window.OUTLAST_CHAT_HTTP_BASE=OUTLAST_HTTP_URL; window.OUTLAST_CHAT_SERVER_URL=OUTLAST_SERVER_URL; window.OUTLAST_CHAT_BACKEND_FOR_HOST=outlastChatBackendForHost;
 let outlastChatMessages=[];
 let outlastChatOpen=false;
 let outlastChatUnread=0;

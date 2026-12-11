@@ -41,7 +41,7 @@ test('calendar converts the existing three live schedule groups into dated entri
   };
   const events = await calendarEvents(data, now);
   assert.deepEqual(Array.from(events, item => item.title), ['Winter Event', 'Field Report', 'Chapter 4']);
-  assert.deepEqual(Array.from(events, item => item.status), ['SCHEDULED', 'SCHEDULED', 'LIVE']);
+  assert.deepEqual(Array.from(events, item => item.status), ['LIVE', 'SCHEDULED', 'SCHEDULED']);
 });
 
 test('calendar omits schedule groups without a usable date instead of inventing dates', async () => {

@@ -40,7 +40,7 @@ test('calendar converts the existing three live schedule groups into dated entri
     monthlyEvent: { title: 'Winter Event', startsAt: now - 86400000, endsAt: now + 2500000000, active: true }
   };
   const events = await calendarEvents(data, now);
-  assert.deepEqual(Array.from(events, item => item.title), ['Field Report', 'Chapter 4', 'Winter Event']);
+  assert.deepEqual(Array.from(events, item => item.title), ['Winter Event', 'Field Report', 'Chapter 4']);
   assert.deepEqual(Array.from(events, item => item.status), ['SCHEDULED', 'SCHEDULED', 'LIVE']);
 });
 

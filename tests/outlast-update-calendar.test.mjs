@@ -9,18 +9,10 @@ function extractFunction(name) {
   const start = source.indexOf(marker);
   assert.notEqual(start, -1, 'Missing function: ' + name);
   const open = source.indexOf('{', start);
-  let depth = 0, quote = '', escaped = false;
+  let depth = 0;
   for (let i = open; i < source.length; i += 1) {
-    const ch = source[i];
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (ch === '\\') escaped = true;
-      else if (ch === '\\') escaped = true;
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === String.fromCharCode(96)) { quote = ch; continue; }
-    if (ch === '{') depth += 1;
-    if (ch === '}') {
+    if (source[i] === '{') depth += 1;
+    if (source[i] === '}') {
       depth -= 1;
       if (depth === 0) return source.slice(start, i + 1);
     }

@@ -15,7 +15,7 @@ function extractFunction(name) {
     if (quote) {
       if (escaped) escaped = false;
       else if (ch === '\\') escaped = true;
-      else if (ch === quote) quote = '';
+      else if (ch === '\\') escaped = true;
       continue;
     }
     if (ch === '"' || ch === "'" || ch === String.fromCharCode(96)) { quote = ch; continue; }
@@ -32,7 +32,7 @@ function calendarEvents(data, now) {
   const parser = extractFunction('parseTimestamp');
   const fn = extractFunction('buildCalendarEvents');
   const sandbox = { Date, Number, String, Array, Math };
-  const code = parser + '\\n' + fn + '; globalThis.buildCalendarEvents = buildCalendarEvents;';
+  const code = parser + '\n' + fn + '; globalThis.buildCalendarEvents = buildCalendarEvents;'
   return import('node:vm').then(vm => {
     vm.createContext(sandbox);
     vm.runInContext(code, sandbox);

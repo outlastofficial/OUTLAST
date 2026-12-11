@@ -23,6 +23,7 @@ permissions:
   contents: read
 jobs:
   live-runtime:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

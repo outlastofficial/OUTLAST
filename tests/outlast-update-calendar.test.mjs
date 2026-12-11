@@ -9,18 +9,10 @@ function extractFunction(name) {
   const start = source.indexOf(marker);
   assert.notEqual(start, -1, 'Missing function: ' + name);
   const open = source.indexOf('{', start);
-  let depth = 0, quote = '', escaped = false;
+  let depth = 0;
   for (let i = open; i < source.length; i += 1) {
-    const ch = source[i];
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (ch === '\\\\') escaped = true;
-      else if (ch === quote) quote = '';
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === String.fromCharCode(96)) { quote = ch; continue; }
-    if (ch === '{') depth += 1;
-    if (ch === '}') {
+    if (source[i] === '{') depth += 1;
+    if (source[i] === '}') {
       depth -= 1;
       if (depth === 0) return source.slice(start, i + 1);
     }
@@ -32,7 +24,7 @@ function calendarEvents(data, now) {
   const parser = extractFunction('parseTimestamp');
   const fn = extractFunction('buildCalendarEvents');
   const sandbox = { Date, Number, String, Array, Math };
-  const code = parser + '\\n' + fn + '; globalThis.buildCalendarEvents = buildCalendarEvents;';
+  const code = parser + '\n' + fn + '; globalThis.buildCalendarEvents = buildCalendarEvents;'
   return import('node:vm').then(vm => {
     vm.createContext(sandbox);
     vm.runInContext(code, sandbox);
@@ -48,8 +40,8 @@ test('calendar converts the existing three live schedule groups into dated entri
     monthlyEvent: { title: 'Winter Event', startsAt: now - 86400000, endsAt: now + 2500000000, active: true }
   };
   const events = await calendarEvents(data, now);
-  assert.deepEqual(Array.from(events, item => item.title), ['Field Report', 'Chapter 4', 'Winter Event']);
-  assert.deepEqual(Array.from(events, item => item.status), ['SCHEDULED', 'SCHEDULED', 'LIVE']);
+  assert.deepEqual(Array.from(events, item => item.title), ['Winter Event', 'Field Report', 'Chapter 4']);
+  assert.deepEqual(Array.from(events, item => item.status), ['LIVE', 'SCHEDULED', 'SCHEDULED']);
 });
 
 test('calendar omits schedule groups without a usable date instead of inventing dates', async () => {

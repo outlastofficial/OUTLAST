@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="outlast-build" content="4.10.14">
 <meta name="build-version" content="4.10.14">
-<script id="outlast-backend-routing">(function(w){'use strict';var host=String(w.location&&w.location.hostname||'').toLowerCase();var production=host==='outlastofficial.github.io'||host==='outlast-game.onrender.com';var tester=!production;var base=tester?'https://outlast-test-server.onrender.com':'https://outlast-server.onrender.com';w.OUTLAST_IS_TESTER=tester;w.OUTLAST_IS_PRODUCTION=production;w.OUTLAST_API_BASE=base;w.OUTLAST_API_WS_BASE=base.replace(/^https:/,'wss:');})(window);</script>
+<script id="outlast-backend-routing">(function(w){'use strict';var productionHosts=['outlastofficial.github.io','outlast-game.onrender.com'];w.OUTLAST_BACKEND_FOR_HOST=function(value){var targetHost=String(value||w.location&&w.location.hostname||'').toLowerCase();return productionHosts.indexOf(targetHost)>=0?'https://outlast-server.onrender.com':'https://outlast-test-server.onrender.com';};var host=String(w.location&&w.location.hostname||'').toLowerCase();var production=productionHosts.indexOf(host)>=0;var base=w.OUTLAST_BACKEND_FOR_HOST(host);w.OUTLAST_IS_TESTER=!production;w.OUTLAST_IS_PRODUCTION=production;w.OUTLAST_API_BASE=base;w.OUTLAST_API_WS_BASE=base.replace(/^https:/,'wss:');})(window);</script>
 <title>OUTLAST v4.10.14</title>
 <!-- v3.37.13 removes the stale full-screen October-event overlay styles -->
 
@@ -4942,7 +4942,7 @@ if(!save.coinPurchases)save.coinPurchases={};
 /* OUTLAST ONLINE SERVER + ROOMS */
 setTimeout(()=>{if(typeof syncFeedbackToServer==='function')syncFeedbackToServer();},1500);
 
-function outlastChatBackendForHost(){return{http:window.OUTLAST_API_BASE,ws:window.OUTLAST_API_WS_BASE};} const OUTLAST_CHAT_BACKEND=outlastChatBackendForHost(window.location&&window.location.hostname); const OUTLAST_SERVER_URL=OUTLAST_CHAT_BACKEND.ws; const OUTLAST_HTTP_URL=OUTLAST_CHAT_BACKEND.http; window.OUTLAST_CHAT_HTTP_BASE=OUTLAST_HTTP_URL; window.OUTLAST_CHAT_SERVER_URL=OUTLAST_SERVER_URL; window.OUTLAST_CHAT_BACKEND_FOR_HOST=outlastChatBackendForHost;
+function outlastChatBackendForHost(host){var base=window.OUTLAST_BACKEND_FOR_HOST(host);return{http:base,ws:base.replace(/^https:/,'wss:')};} const OUTLAST_CHAT_BACKEND=outlastChatBackendForHost(window.location&&window.location.hostname); const OUTLAST_SERVER_URL=OUTLAST_CHAT_BACKEND.ws; const OUTLAST_HTTP_URL=OUTLAST_CHAT_BACKEND.http; window.OUTLAST_CHAT_HTTP_BASE=OUTLAST_HTTP_URL; window.OUTLAST_CHAT_SERVER_URL=OUTLAST_SERVER_URL; window.OUTLAST_CHAT_BACKEND_FOR_HOST=outlastChatBackendForHost;
 let outlastChatMessages=[];
 let outlastChatOpen=false;
 let outlastChatUnread=0;

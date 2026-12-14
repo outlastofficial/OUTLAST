@@ -43,5 +43,9 @@ check(typeof resolveBackend==='function','Central routing exposes one reusable h
 check(resolveBackend('outlastofficial.github.io')==='https://outlast-server.onrender.com','Resolver selects production only for the exact production host');
 check(resolveBackend('outlast-test.onrender.com')==='https://outlast-test-server.onrender.com','Resolver selects tester for the exact tester host');
 check(resolveBackend('localhost')==='https://outlast-test-server.onrender.com','Unknown and local hosts default to the isolated tester backend');
+check(resolveBackend('OUTLASTOFFICIAL.GITHUB.IO')==='https://outlast-server.onrender.com','Production host matching is case-insensitive');
+check(resolveBackend('preview.outlastofficial.github.io')==='https://outlast-test-server.onrender.com','Production subdomains do not inherit production access');
+check(resolveBackend('outlastofficial.github.io.evil')==='https://outlast-test-server.onrender.com','Production-looking suffixes remain isolated');
+
 
 console.log('OUTLAST Global Chat source regression checks passed.');

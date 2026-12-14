@@ -1,6 +1,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
 const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const expectedBuild=(source.match(/<meta name="outlast-build" content="([^"]+)"/)||[])[1];
 if(!expectedBuild)throw new Error('Checked-out OUTLAST build marker is missing');
@@ -8,7 +9,7 @@ if(!expectedBuild)throw new Error('Checked-out OUTLAST build marker is missing')
 (async()=>{
   const browser=await chromium.launch({headless:true});
   try{
-    const baseUrl=process.env.OUTLAST_CHAT_TEST_URL||'https://outlastofficial.github.io/OUTLAST/index.html';
+    const baseUrl=process.env.OUTLAST_CHAT_TEST_URL||pathToFileURL(path.join(__dirname,'..','index.html')).href;
     for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
       const context=await browser.newContext({viewport});
       const page=await context.newPage();
@@ -92,7 +93,8 @@ if(!expectedBuild)throw new Error('Checked-out OUTLAST build marker is missing')
       assert.equal(routing.prodWs,'wss://outlast-server.onrender.com','Production WebSocket uses the production server');
       assert.equal(routing.testWs,'wss://outlast-test-server.onrender.com','Tester WebSocket uses the tester server');
       const liveHost=new URL(baseUrl).hostname.toLowerCase();
-      assert.equal(routing.active,liveHost.includes('outlast-test')?'https://outlast-test-server.onrender.com':'https://outlast-server.onrender.com','Page selects its matching backend');
+      const isProductionHost=liveHost==='outlastofficial.github.io'||liveHost==='outlast-game.onrender.com';
+      assert.equal(routing.active,isProductionHost?'https://outlast-server.onrender.com':'https://outlast-test-server.onrender.com','Page selects its matching backend; local, tester, and unknown hosts stay isolated');
 
       await page.waitForSelector('#gecToggle',{state:'visible',timeout:20000});
       await page.waitForFunction(()=>{const el=document.getElementById('gecMessages');const t=el?el.innerText:'';return t.includes('OWNER')&&t.includes('TESTER');},null,{timeout:15000});

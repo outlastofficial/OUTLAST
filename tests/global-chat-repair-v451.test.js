@@ -23,6 +23,7 @@ check(!overlay.includes('globalChatMessages')&&!overlay.includes('globalChatInpu
 check(overlay.includes('OWNER')&&overlay.includes('TESTER')&&overlay.includes('m.role'),'Floating chat displays role tags');
 const backendAt=html.indexOf('function outlastChatBackendForHost');
 check(backendAt>=0,'Host-based backend routing helper is present');
+check(html.includes('function outlastChatBackendForHost(host){var base=window.OUTLAST_BACKEND_FOR_HOST(host);'),'Chat helper delegates explicit host selection to the central resolver');
 const scriptOpen=html.lastIndexOf('<script',backendAt);
 const scriptStart=html.indexOf('>',scriptOpen)+1;
 const scriptEnd=html.indexOf('</script>',backendAt);

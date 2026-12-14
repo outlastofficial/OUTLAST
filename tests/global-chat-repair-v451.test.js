@@ -14,9 +14,10 @@ check(overlay.includes('OUTLAST_CHAT_HTTP_BASE'),'Floating chat shares the activ
 check(overlay.includes('window.OUTLAST_API_BASE'),'Floating chat uses the centralized environment-aware API base');
 check(!overlay.includes('outlast-test-server.onrender.com')&&!overlay.includes('outlast-server.onrender.com'),'Floating chat must not hard-code environment endpoints');
 const routingStart=html.indexOf('<script id="outlast-backend-routing">');
-const routingEnd=html.indexOf('</script>',routingStart);
-check(routingStart>=0&&routingEnd>routingStart,'Central backend routing script is present before feature modules');
-const routing=html.slice(routingStart,routingEnd);
+const routingContentStart=html.indexOf('>',routingStart)+1;
+const routingEnd=html.indexOf('</script>',routingContentStart);
+check(routingStart>=0&&routingContentStart>routingStart&&routingEnd>routingContentStart,'Central backend routing script is present before feature modules');
+const routing=html.slice(routingContentStart,routingEnd);
 check(routing.includes('outlast-test-server.onrender.com')&&routing.includes('outlast-server.onrender.com'),'Both backend targets are defined in the central routing block');
 check(!overlay.includes('globalChatMessages')&&!overlay.includes('globalChatInput')&&!overlay.includes('sendGlobalChatMessage'),'Broken legacy DOM bridge references are removed');
 check(overlay.includes('OWNER')&&overlay.includes('TESTER')&&overlay.includes('m.role'),'Floating chat displays role tags');

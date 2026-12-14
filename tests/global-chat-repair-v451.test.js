@@ -35,4 +35,13 @@ check(html.includes('v4.5.1 — Global Chat Repair'),'Release notes include chat
 const inline=overlay.match(/<script>([\s\S]*?)<\/script>/i);
 check(inline&&inline[1],'Floating chat script exists');
 new vm.Script(inline[1],{filename:'Global Chat inline script'});
+
+const routingContext={window:{location:{hostname:'outlast-test.onrender.com'}}};
+vm.runInNewContext(routing,routingContext,{filename:'OUTLAST central backend routing'});
+const resolveBackend=routingContext.window.OUTLAST_BACKEND_FOR_HOST;
+check(typeof resolveBackend==='function','Central routing exposes one reusable host resolver');
+check(resolveBackend('outlastofficial.github.io')==='https://outlast-server.onrender.com','Resolver selects production only for the exact production host');
+check(resolveBackend('outlast-test.onrender.com')==='https://outlast-test-server.onrender.com','Resolver selects tester for the exact tester host');
+check(resolveBackend('localhost')==='https://outlast-test-server.onrender.com','Unknown and local hosts default to the isolated tester backend');
+
 console.log('OUTLAST Global Chat source regression checks passed.');

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="outlast-build" content="4.10.14">
-<meta name="build-version" content="4.10.14">
+<meta name="outlast-build" content="4.10.16">
+<meta name="build-version" content="4.10.16">
 <script id="outlast-backend-routing">(function(w){'use strict';var host=String(w.location&&w.location.hostname||'').toLowerCase();var production=host==='outlastofficial.github.io'||host==='outlast-game.onrender.com';var tester=!production;var base=tester?'https://outlast-test-server.onrender.com':'https://outlast-server.onrender.com';w.OUTLAST_IS_TESTER=tester;w.OUTLAST_IS_PRODUCTION=production;w.OUTLAST_API_BASE=base;w.OUTLAST_API_WS_BASE=base.replace(/^https:/,'wss:');})(window);</script>
-<title>OUTLAST v4.10.14</title>
+<title>OUTLAST v4.10.16</title>
 <!-- v3.37.13 removes the stale full-screen October-event overlay styles -->
 
 <style>
@@ -4116,8 +4116,8 @@ const BUGFIX_UPDATE_ENTRY=['v3.15.1 — Small Bug Fixes','Fixed stale leaderboar
 try{ if(Array.isArray(updates)) updates.unshift(BUGFIX_UPDATE_ENTRY); }catch(_){ }
 const VISUAL_UPDATE_ENTRY=['v3.16.0 — Survivor & Zombie Visual Overhaul','Redesigned all zombie silhouettes and player character rendering with distinct class visuals, stronger boss silhouettes, animated effects, and clearer character gear without changing gameplay stats or controls.'];
 try{ if(Array.isArray(updates)) updates.unshift(VISUAL_UPDATE_ENTRY); }catch(_){ }
-const CURRENT_UPDATE_VERSION='4.10.14';
-const CURRENT_UPDATE_INFO={title:'v4.10.14 — STATIONARY DAMAGE FIX',summary:'Fixed false zombie contact damage caused by measuring the enemy’s route waypoint instead of its actual distance from the player.',items:['Actual enemy positions now determine whether zombie contact damage applies; a nearby navigation waypoint cannot count as a hit.','Real overlapping contact still applies damage through the shared damage handler. Spawn protection, shields, boss attacks, projectiles, and map hazards retain their existing paths.','The damage audit continues recording the source and health change locally for debugging.','Automatic updates remain player controlled and reload the current page with a cache-busting query.']};window.OUTLAST_CURRENT_UPDATE_INFO=CURRENT_UPDATE_INFO;
+const CURRENT_UPDATE_VERSION='4.10.16';
+const CURRENT_UPDATE_INFO={title:'v4.10.16 — PLAYER SUGGESTIONS CENTER',summary:'Added a Player Suggestions review area to the Owner Control Center for in-game bug reports and update ideas.',items:['Review pending player submissions from the existing server feedback queue.','Mark pending reports resolved or reject them; restore non-pending entries to Pending when follow-up is needed.','Existing player submission forms and feedback storage remain unchanged.','Automatic updates remain player controlled and do not reload the game without the player choosing Reload Now.']};window.OUTLAST_CURRENT_UPDATE_INFO=CURRENT_UPDATE_INFO;
 function showUpdatePopup(force=false){if(window.OUTLAST_MANDATORY_UPDATE_CHECK)return;
   let seen='';
   try{seen=outlastStorage.getItem('outlastSeenUpdateVersion')||'';}catch(_){ }
@@ -6675,7 +6675,7 @@ if(typeof helpArticles!=='undefined'&&Array.isArray(helpArticles)&&!helpArticles
 <script src="outlast-v4000-ultimate-expansion.js?v=4.0.0"></script>
 <script src="outlast-v410-map-upgrade-expansion.js?v=4.4.0"></script>
 <script src="outlast-v430-world-maps.js?v=4.3.3"></script>
-<script src="outlast-v430-owner-control-center.js?v=4.3.4"></script>
+<script src="outlast-v430-owner-control-center.js?v=4.10.16"></script>
 <script src="outlast-v432-upgrade-ui-hotfix.js?v=4.4.0"></script>
 <script src="outlast-v433-upgrade-choice-redesign.js?v=4.4.0"></script>
 <script src="outlast-v434-distinct-map-renderer.js?v=4.3.4"></script>
@@ -7020,4 +7020,14 @@ if(typeof helpArticles!=='undefined'&&Array.isArray(helpArticles)){var shieldHow
 <script src="./live-content-schedule.js?v=4.10.14"></script>
 <script src="./outlast-ai-assistant.js?v=4.10.6"></script>
 
-<script src="./outlast-auto-update.js?v=4.10.14" defer></script>
+<script src="./outlast-auto-update.js?v=4.10.16" defer></script>
+
+<script id="outlast-v41016-player-suggestions-center">
+(function(){
+'use strict';
+if(typeof updates!=='undefined'&&Array.isArray(updates)&&!updates.some(function(x){return x&&String(x[0]).indexOf('v4.10.16 — Player Suggestions Center')===0;}))
+ updates.unshift(['v4.10.16 — Player Suggestions Center','Added an Owner Control Center review tab for in-game bug reports and update ideas. Owners can review pending submissions, mark items resolved, reject them, and restore hidden submissions. Existing player submission forms and server feedback storage are reused.']);
+if(typeof helpArticles!=='undefined'&&Array.isArray(helpArticles)&&!helpArticles.some(function(x){return x&&x[0]==='How do owners review player suggestions?';}))
+ helpArticles.unshift(['How do owners review player suggestions?','Owner Tools','Open the Owner Control Center and choose Player Suggestions. The panel lists in-game bug reports and update ideas from the existing server feedback queue. Pending items can be marked resolved or rejected; hidden or resolved items can be restored to Pending. Refresh Submissions reloads the queue from the server.']);
+})();
+</script>

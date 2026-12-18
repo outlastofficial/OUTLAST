@@ -1358,7 +1358,7 @@ const worldZones={
   Greenbelt:{map:'Forest',desc:'Overgrown safe route with dense cover.',bonus:'+5% pickup range'},
   Sunscorch:{map:'Desert',desc:'Heat-scarred ruins with long sightlines.',bonus:'+5% damage at range'},
   Frostline:{map:'Snow',desc:'Frozen lanes where movement is dangerous.',bonus:'+5% slow resistance'},
-  Ashfall:{map:'Lava',desc:'Volcanic ground with aggressive hazard cycles.',bonus:'+5% boss damage'},
+  Ashfall:{map:'Lava',desc:'Volcanic ground with open routes and solid rock barriers.',bonus:'+5% boss damage'},
   Downtown:{map:'City',desc:'Collapsed streets packed with cover.',bonus:'+5% score'},
   MercyWard:{map:'Hospital',desc:'Medical corridors and emergency supplies.',bonus:'+5% healing'},
   BlackLab:{map:'Laboratory',desc:'Experimental sector full of unstable tech.',bonus:'+5% skill power'},
@@ -1379,7 +1379,7 @@ const worldObjectives={
 const raidBossDefs={
   'Grave Titan':{hpMult:5.5,reward:3200,desc:'Heavy arena boss with ground shockwaves'},
   'Plague Doctor':{hpMult:4.8,reward:3000,desc:'Ranged poison boss with minion bursts'},
-  'Storm Colossus':{hpMult:6.4,reward:4200,desc:'Lightning boss with rotating hazard zones'},
+  'Storm Colossus':{hpMult:6.4,reward:4200,desc:'Lightning boss with powerful ranged attacks'},
   'Void Tyrant':{hpMult:7.2,reward:5200,desc:'Teleporting boss with elite reinforcements'},
   'Eternal Warden':{hpMult:8.0,reward:6500,desc:'Endgame raid boss with three enraged phases'}
 };
@@ -2538,7 +2538,7 @@ function update(dt){
   let x2=(held('l','KeyL')?1:0)-(held('j','KeyJ')?1:0),y2=(held('k','KeyK')?1:0)-(held('i','KeyI')?1:0);
   const l2=Math.hypot(x2,y2)||1;p2.x=Math.max(30,Math.min(W-30,p2.x+x2/l2*p2.speed*dt));p2.y=Math.max(30,Math.min(H-30,p2.y+y2/l2*p2.speed*dt));
   p2.shotTimer-=dt;if(p2.shotTimer<=0){shootSurvival(2);p2.shotTimer=p2.fireRate;}
-  game.survival.time-=dt;game.survival.arenaHazardTimer-=dt;
+  game.survival.time-=dt;
   
   if(Math.hypot(p.x-p2.x,p.y-p2.y)<p.r+p2.r){outlastTakePlayerDamage(p,p2.damage*.8*dt,'player contact');outlastTakePlayerDamage(p2,p.damage*.35*dt,'survival player contact');}
   if(p.hp<=0||p2.hp<=0){survivalRoundWinner(p.hp>0?1:2);return;}
@@ -4029,7 +4029,7 @@ const updates=[['v4.10.15 — MAP HAZARDS REMOVED','Removed timed map hazards, h
   ['v2.3.7 — Mobile & Gameplay Polish','Improved mobile controls and avatar visibility, raised the movement speed cap, added more permanent upgrade variety, and made projectiles stop when they hit solid map objects.'],
   ['v2.6.0 — Rooms & Mobile','Added online co-op rooms for up to 4 players, room codes, synchronized player movement/shooting, mobile controls, and cumulative fixes from post-v2.5.7 work.'],
   ['v3.14.8 — Upgrade Rarity Expansion','Expanded level-up choices with 19 new upgrades and stronger animated rarity presentations.'],
-  ['v3.0.0 — Gameplay & Systems Fixes','Fixed remaining buttons and menu routing, weapon damage and projectile upgrades, weapon selling, coin rounding, level-up pausing, World Event effects, zombie variants, enemy HUD counting, Settings/Controls consolidation, leaderboard placement, Quest/Challenge/Raid/Endgame actions, and Update Log synchronization.'],,
+  ['v3.0.0 — Gameplay & Systems Fixes','Fixed remaining buttons and menu routing, weapon damage and projectile upgrades, weapon selling, coin rounding, level-up pausing, World Event effects, zombie variants, enemy HUD counting, Settings/Controls consolidation, leaderboard placement, Quest/Challenge/Raid/Endgame actions, and Update Log synchronization.'],
    ['What changed in v4.10.15?','Updates','Map hazards and warning zones have been removed. Normal enemy contact, enemy projectiles, and boss attacks remain active.']
  ];
  const displayUpdates=sortUpdateEntriesNewestFirst(updates);
@@ -4374,7 +4374,6 @@ function applyMapModifiers(){
   const m=save.map,p=game.player,s=game.stats;if(!s||!p)return;
   if(m==='Lab'){s.spawnMult*=.86;s.enemyMult*=1.06;}
   if(m==='Prison'){s.enemyMult*=1.10;}
-  if(m==='Subway'){p.subwayHazard=1;}
   if(m==='Military Base'){s.enemyMult*=1.12;p.armor=Math.max(.2,p.armor-.04);}
   if(m==='Forest')p.forestVision=1;
 }

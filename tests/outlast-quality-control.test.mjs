@@ -135,6 +135,8 @@ test('map hazards are completely disabled in gameplay and admin controls', () =>
   assert.doesNotMatch(html, /adminHazard/);
   assert.doesNotMatch(html, /drawHazards\s*\(/);
   assert.doesNotMatch(html, /const\s+mapHazards\s*=/);
+  assert.doesNotMatch(html, /mapHazards\s*\[/);
+  assert.doesNotMatch(html, /arenaHazardTimer|mapEventTimer|pendingMapHazards/);
 });
 
 test('authoritative version markers agree', () => {

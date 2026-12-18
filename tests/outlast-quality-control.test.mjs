@@ -125,14 +125,18 @@ test('invalid damage values and god mode do not reduce health', () => {
   assert.equal(h.player.hp, 100);
 });
 
-test('map hazards use safe placement and a warning window before resolution', () => {
-  const trigger = extractFunction(html, 'triggerMapEvent');
-  assert.match(trigger, /outlastChooseSafeHazardPoint/);
-  assert.match(trigger, /pendingMapHazards\.push/);
-  assert.match(trigger, /warning:true/);
-  assert.doesNotMatch(trigger, /outlastTakePlayerDamage/);
-  assert.match(html, /function resolvePendingMapHazards\(/);
-  assert.match(html, /resolvePendingMapHazards\(dt\)/);
+test('map hazards are completely disabled in gameplay and admin controls', () => {
+  assert.doesNotMatch(html, /function\s+triggerMapEvent\s*\(/);
+  assert.doesNotMatch(html, /function\s+resolvePendingMapHazards\s*\(/);
+  assert.doesNotMatch(html, /resolvePendingMapHazards\s*\(/);
+  assert.doesNotMatch(html, /triggerMapEvent\s*\(/);
+  assert.doesNotMatch(html, /outlastTakePlayerDamage\([^\n]*['\"]map hazard['\"]/);
+  assert.doesNotMatch(html, /data-game-admin=['\"]hazard['\"]/);
+  assert.doesNotMatch(html, /adminHazard/);
+  assert.doesNotMatch(html, /drawHazards\s*\(/);
+  assert.doesNotMatch(html, /const\s+mapHazards\s*=/);
+  assert.doesNotMatch(html, /mapHazards\s*\[/);
+  assert.doesNotMatch(html, /arenaHazardTimer|mapEventTimer|pendingMapHazards/);
 });
 
 test('authoritative version markers agree', () => {
@@ -160,12 +164,6 @@ test('all inline JavaScript blocks parse successfully', () => {
     );
   }
   assert.ok(checked > 0, 'Expected to parse at least one inline JavaScript block');
-});
-
-test('map hazards route each affected player through the central damage handler exactly once', () => {
-  const resolve = extractFunction(html, 'resolvePendingMapHazards');
-  assert.equal(resolve.split("outlastTakePlayerDamage(target,h.damage,'map hazard')").length - 1, 1);
-  assert.ok(!resolve.includes('target.hp=Math.max(0,'));
 });
 
 test('1v1 Arena projectiles route player damage through the central handler', () => {
@@ -242,48 +240,3 @@ test('boss slam and pulse damage never bypass the central damage handler', () =>
   assert.ok(!html.includes("else p.hp=Math.max(0,p.hp-12*ramp)"));
 });
 
-function hazardHarness(mode, player, player2, hazard) {
-  const hits = [];
-  const sandbox = {
-    game: { player, player2, pendingMapHazards: [hazard] },
-    save: { mode },
-    outlastTakePlayerDamage(target, amount, reason) {
-      hits.push({ target, amount, reason });
-      target.hp = Math.max(0, target.hp - amount);
-    },
-    Math
-  };
-  vm.createContext(sandbox);
-  const fn = extractFunction(html, 'resolvePendingMapHazards');
-  vm.runInContext(fn + '; globalThis.__resolveHazards = resolvePendingMapHazards;', sandbox);
-  return { sandbox, hits, resolve: sandbox.__resolveHazards };
-}
-
-test('stationary player outside a resolved map hazard takes no damage', () => {
-  const player = { x: 120, y: 120, hp: 100, r: 18 };
-  const h = hazardHarness('Survival', player, null, { x: 700, y: 600, r: 78, damage: 30, remaining: 0.01 });
-  h.resolve(0.02);
-  assert.equal(player.hp, 100);
-  assert.equal(h.hits.length, 0);
-  assert.equal(h.sandbox.game.pendingMapHazards.length, 0);
-});
-
-test('a player inside a resolved map hazard receives exactly one damage event', () => {
-  const player = { x: 300, y: 250, hp: 100, r: 18 };
-  const h = hazardHarness('Survival', player, null, { x: 300, y: 250, r: 78, damage: 30, remaining: 0.01 });
-  h.resolve(0.02);
-  assert.equal(player.hp, 70);
-  assert.equal(h.hits.length, 1);
-  assert.equal(h.hits[0].reason, 'map hazard');
-});
-
-test('1v1 Arena hazard damage routes both affected players through the shared handler', () => {
-  const p1 = { x: 300, y: 250, hp: 100, r: 18 };
-  const p2 = { x: 320, y: 250, hp: 100, r: 18 };
-  const h = hazardHarness('1v1 Arena', p1, p2, { x: 300, y: 250, r: 78, damage: 30, remaining: 0.01 });
-  h.resolve(0.02);
-  assert.equal(p1.hp, 70);
-  assert.equal(p2.hp, 70);
-  assert.equal(h.hits.length, 2);
-  assert.ok(h.hits.every(event => event.reason === 'map hazard'));
-});

@@ -1,5 +1,5 @@
 {
-  "version": "4.10.14",
-  "updatedAt": "2026-12-08",
-  "notes": "Tester build. Fixes false zombie-contact damage from navigation-waypoint distances; player-controlled updates remain cache-busted."
+  "version": "4.10.15",
+  "updatedAt": "2026-12-18",
+  "notes": "QA candidate. Removes map hazard warning zones, timed map damage, Survival hazard scheduling, and admin hazard triggers; normal enemy, projectile, and boss combat remains."
 }

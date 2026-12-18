@@ -1,6 +1,6 @@
 # OUTLAST
 
-OUTLAST is a static browser game with a separate Node.js server repository. Current tester release: **v4.10.14**.
+OUTLAST is a static browser game with a separate Node.js server repository. Current testing baseline: **v4.10.14**. QA candidate: **v4.10.15** on `qa/remove-map-hazards` (not merged or deployed).
 
 ## Project entry points
 - Game source: `index.html` and root-level JavaScript modules.
@@ -20,7 +20,7 @@ When a newer version is detected, the player sees **UPDATE AVAILABLE — RELOAD 
 The Render tester site is `https://outlast-test.onrender.com` and its backend is `https://outlast-test-server.onrender.com`. `index.html` selects the backend once, before game modules load. Only the exact production hosts `outlastofficial.github.io` and `outlast-game.onrender.com` use the production backend. The Live Content scheduler follows the same exact-host allowlist; tester, localhost, preview, and unknown hosts default to the isolated tester backend. Never broaden the production allowlist without a reviewed isolation test. Registration, leaderboard, owner, feedback, Discord reward, chat, and multiplayer requests all use the shared `window.OUTLAST_API_BASE`; WebSocket traffic uses `window.OUTLAST_API_WS_BASE`. The regression suite verifies that production API URLs do not appear in feature modules.
 
 ## Player damage safety and diagnostics
-All player health loss must go through `outlastTakePlayerDamage` so co-op launch protection, shields, damage modifiers, and other defensive effects are applied consistently. Map hazards, Survival player contact, 1v1 Arena projectiles, and boss slam/pulse abilities are covered by `tests/outlast-quality-control.test.mjs`. The handler keeps a bounded in-memory audit at `window.__outlastDamageAudit` (last 100 events) with timestamp, game time, mode, source, amount, health before/after, and whether the hit was prevented. It does not record player identity or send the audit to a server. Use the audit after a tester run to identify any unexpected health loss.
+All player health loss must go through `outlastTakePlayerDamage` so co-op launch protection, shields, damage modifiers, and other defensive effects are applied consistently. Map hazard events, warning zones, map-hazard damage, and admin hazard triggers are removed in the v4.10.15 QA candidate. Enemy contact, Survival player contact, 1v1 Arena projectiles, and boss slam/pulse abilities remain active and are covered by `tests/outlast-quality-control.test.mjs`. The handler keeps a bounded in-memory audit at `window.__outlastDamageAudit` (last 100 events) with timestamp, game time, mode, source, amount, health before/after, and whether the hit was prevented. It does not record player identity or send the audit to a server. Use the audit after a tester run to identify any unexpected health loss.
 
 ## Tests
 Run with Node.js 22:

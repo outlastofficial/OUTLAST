@@ -126,15 +126,15 @@ test('invalid damage values and god mode do not reduce health', () => {
 });
 
 test('map hazards are completely disabled in gameplay and admin controls', () => {
-  assert.doesNotMatch(html, /function\\s+triggerMapEvent\\s*\\(/);
-  assert.doesNotMatch(html, /function\\s+resolvePendingMapHazards\\s*\\(/);
-  assert.doesNotMatch(html, /resolvePendingMapHazards\\s*\\(/);
-  assert.doesNotMatch(html, /triggerMapEvent\\s*\\(/);
-  assert.doesNotMatch(html, /outlastTakePlayerDamage\\([^\\n]*['\"]map hazard['\"]/);
+  assert.doesNotMatch(html, /function\s+triggerMapEvent\s*\(/);
+  assert.doesNotMatch(html, /function\s+resolvePendingMapHazards\s*\(/);
+  assert.doesNotMatch(html, /resolvePendingMapHazards\s*\(/);
+  assert.doesNotMatch(html, /triggerMapEvent\s*\(/);
+  assert.doesNotMatch(html, /outlastTakePlayerDamage\([^\n]*['\"]map hazard['\"]/);
   assert.doesNotMatch(html, /data-game-admin=['\"]hazard['\"]/);
   assert.doesNotMatch(html, /adminHazard/);
-  assert.doesNotMatch(html, /drawHazards\\s*\\(/);
-  assert.doesNotMatch(html, /const\\s+mapHazards\\s*=/);
+  assert.doesNotMatch(html, /drawHazards\s*\(/);
+  assert.doesNotMatch(html, /const\s+mapHazards\s*=/);
 });
 
 test('authoritative version markers agree', () => {

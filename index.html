@@ -4029,7 +4029,8 @@ const updates=[['v4.10.15 — MAP HAZARDS REMOVED','Removed timed map hazards, h
   ['v2.3.7 — Mobile & Gameplay Polish','Improved mobile controls and avatar visibility, raised the movement speed cap, added more permanent upgrade variety, and made projectiles stop when they hit solid map objects.'],
   ['v2.6.0 — Rooms & Mobile','Added online co-op rooms for up to 4 players, room codes, synchronized player movement/shooting, mobile controls, and cumulative fixes from post-v2.5.7 work.'],
   ['v3.14.8 — Upgrade Rarity Expansion','Expanded level-up choices with 19 new upgrades and stronger animated rarity presentations.'],
-  ['v3.0.0 — Gameplay & Systems Fixes','Fixed remaining buttons and menu routing, weapon damage and projectile upgrades, weapon selling, coin rounding, level-up pausing, World Event effects, zombie variants, enemy HUD counting, Settings/Controls consolidation, leaderboard placement, Quest/Challenge/Raid/Endgame actions, and Update Log synchronization.'],
+  ['v3.0.0 — Gameplay & Systems Fixes','Fixed remaining buttons and menu routing, weapon damage and projectile upgrades, weapon selling, coin rounding, level-up pausing, World Event effects, zombie variants, enemy HUD counting, Settings/Controls consolidation, leaderboard placement, Quest/Challenge/Raid/Endgame actions, and Update Log synchronization.'],,
+   ['What changed in v4.10.15?','Updates','Map hazards and warning zones have been removed. Normal enemy contact, enemy projectiles, and boss attacks remain active.']
  ];
  const displayUpdates=sortUpdateEntriesNewestFirst(updates);
  openSub('▤ Update Log',`<p class="small">${displayUpdates.length} update entries recorded, newest first.</p><div class="feature-list">${displayUpdates.map((u,i)=>`<div class="option"><b>${i+1}. ${u[0]}</b><div class="small">${u[1]}</div></div>`).join('')}</div>`);

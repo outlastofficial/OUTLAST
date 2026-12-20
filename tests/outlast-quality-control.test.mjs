@@ -287,3 +287,44 @@ test('1v1 Arena hazard damage routes both affected players through the shared ha
   assert.equal(h.hits.length, 2);
   assert.ok(h.hits.every(event => event.reason === 'map hazard'));
 });
+
+
+test('zombie AI assigns the intended behavior profiles and returns finite targets', () => {
+  const ai = extractFunction(html, 'zombieAI37');
+  const sandbox = { game: { time: 12, aiAggressive: false }, Math };
+  vm.createContext(sandbox);
+  vm.runInContext(ai + '; globalThis.__zombieAI = zombieAI37;', sandbox);
+  const cases = [
+    ['ranged', 'Sniper'],
+    ['runner', 'Rammer'],
+    ['phantom', 'Ambusher'],
+    ['shielder', 'Support'],
+    ['toxic', 'Flanker'],
+    ['normal', 'Hunter']
+  ];
+  for (const [kind, expectedBehavior] of cases) {
+    const enemy = { x: 100, y: 120, kind };
+    const target = sandbox.__zombieAI(enemy, { x: 360, y: 260 }, 1 / 60);
+    assert.equal(enemy.aiBehavior, expectedBehavior, kind + ' should keep its intended AI profile');
+    assert.ok(Number.isFinite(target.x) && Number.isFinite(target.y), kind + ' should produce finite navigation targets');
+    assert.ok(Number.isFinite(enemy.aiPhase), kind + ' should initialize a finite behavior phase');
+  }
+});
+
+test('boss scheduler retains spawn validation and retry recovery', () => {
+  const update = extractFunction(html, 'update');
+  assert.match(update, /bossTarget=\(Number\(game\.bossCount\)\|\|0\)===0\?15:30/);
+  assert.match(update, /spawned=spawnBoss\(\)/);
+  assert.match(update, /OUTLAST_FORCE_BOSS_SPAWN/);
+  assert.match(update, /bossSpawnRetryTimer=1/);
+  assert.match(update, /bossSpawnFailures=\(Number\(game\.bossSpawnFailures\)\|\|0\)\+1/);
+  assert.match(update, /outlastBossIsAlive\(\)/);
+});
+
+test('zombie navigation retains stuck-enemy recovery hooks', () => {
+  const update = extractFunction(html, 'update');
+  assert.match(update, /window\.OUTLAST_ZOMBIE_NAV/);
+  assert.match(update, /navRecovery\.trackStuck\(/);
+  assert.match(update, /navRecovery\.pickRecoveryStep\(/);
+  assert.match(update, /e\.__zNavAt=-Infinity/);
+});

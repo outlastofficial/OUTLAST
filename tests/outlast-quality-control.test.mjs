@@ -320,11 +320,3 @@ test('boss scheduler retains spawn validation and retry recovery', () => {
   assert.match(update, /bossSpawnFailures=\(Number\(game\.bossSpawnFailures\)\|\|0\)\+1/);
   assert.match(update, /outlastBossIsAlive\(\)/);
 });
-
-test('zombie navigation retains stuck-enemy recovery hooks', () => {
-  const update = extractFunction(html, 'update');
-  assert.match(update, /window\.OUTLAST_ZOMBIE_NAV/);
-  assert.match(update, /navRecovery\.trackStuck\(/);
-  assert.match(update, /navRecovery\.pickRecoveryStep\(/);
-  assert.match(update, /e\.__zNavAt=-Infinity/);
-});

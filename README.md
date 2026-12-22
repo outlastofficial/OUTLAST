@@ -9,6 +9,9 @@ OUTLAST is a static browser game with a separate Node.js server repository. Curr
 - Server repository: https://github.com/outlastofficial/outlast-server
 - AI handoffs: use GitHub Issues and PR comments; follow [AI_COLLABORATION.md](AI_COLLABORATION.md) when present on the branch.
 
+## Boss and zombie AI
+The current game source already contains five distinct boss profiles: Rift Stalker (blink), Iron Colossus (slam), Plague Caller (reinforcements), Storm Warden (pulse), and Soul Reaper (health recovery). Zombie AI maps enemy kinds to behavior archetypes including Sniper, Rammer, Ambusher, Chaser, Support, Flanker, and Hunter. The navigation module provides cached path checks, stuck-enemy tracking, and collision-aware recovery-step selection. Regression coverage for the boss scheduler and representative zombie profiles is maintained in `tests/outlast-quality-control.test.mjs`; this documents existing behavior and does not add a second AI system.
+
 ## Automatic update behavior
 The page build is identified by the `outlast-build` and `build-version` metadata in `index.html`. The same-origin `version.json` advertises the latest deployed game version. `outlast-auto-update.js` checks it on page load, every 60 seconds, when the tab becomes visible, and when the browser reconnects. Requests use no-cache settings and a cache-busting query.
 

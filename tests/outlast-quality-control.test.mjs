@@ -290,7 +290,7 @@ test('1v1 Arena hazard damage routes both affected players through the shared ha
 
 
 test('upgrade catalog metadata uses the canonical multiplier for all 220 cards', () => {
-  const library = fs.readFileSync(path.join(__dirname, '..', 'outlast-v33015-upgrade-library.js'), 'utf8');
+  const library = fs.readFileSync(new URL('../outlast-v33015-upgrade-library.js', import.meta.url), 'utf8');
   const tiers = ['Common','Uncommon','Rare','Epic','Legendary','Mythic','Divine','Celestial','Transcendent','Eternal','Omega'];
   const pools = Object.fromEntries(tiers.map(tier => [tier, []]));
   const rarityDefinitions = {};

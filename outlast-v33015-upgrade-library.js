@@ -1,4 +1,4 @@
-/* OUTLAST v3.37.16 — 220 functional upgrade cards with approved rarity scaling */
+/* OUTLAST v3.37.17 — 220 functional upgrade cards with approved rarity scaling */
 (function(){
 'use strict';
 function fmtPct(base,mult){return Number((Number(base)*Number(mult)).toFixed(1)).toString()}
@@ -289,9 +289,9 @@ function installRoll(){
 function hook(){
   install();installRoll();
   try{
-    document.title='OUTLAST v3.37.16';
-    window.OUTLAST_BUILD='3.37.16';window.OUTLAST_VERSION='v3.37.16';
-    document.querySelectorAll('[data-outlast-version]').forEach(e=>e.textContent='v3.37.16');
+    document.title='OUTLAST v3.37.17';
+    window.OUTLAST_BUILD='3.37.17';window.OUTLAST_VERSION='v3.37.17';
+    document.querySelectorAll('[data-outlast-version]').forEach(e=>e.textContent='v3.37.17');
     if(Array.isArray(helpArticles)&&!helpArticles.some(x=>x&&x[0]==='How many upgrade choices are there?')){
       helpArticles.unshift(['How many upgrade choices are there?','Upgrades & Luck','OUTLAST now has more than 200 distinct level-up upgrade cards across every rarity tier.']);
     }

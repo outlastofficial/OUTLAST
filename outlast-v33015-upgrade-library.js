@@ -1,4 +1,4 @@
-/* OUTLAST v3.37.16 — 220 functional upgrade cards with approved rarity scaling */
+/* OUTLAST v3.37.17 — 220 functional upgrade cards with approved rarity scaling */
 (function(){
 'use strict';
 function fmtPct(base,mult){return Number((Number(base)*Number(mult)).toFixed(1)).toString()}
@@ -12,7 +12,7 @@ function tierInteger(base,mult){
   return amount;
 }
 window.OUTLAST_UPGRADE_TIER_INTEGER=tierInteger;
-const V='3.37.16';
+const V='3.37.17';
 const LIBRARY=[
   {name:"Common Might 01",rarity:"Common",mult:1,desc:v=>`+${fmtPct(3,v)} damage`,apply:v=>game.player.damage+=3*v},
   {name:"Common Haste 02",rarity:"Common",mult:1,desc:v=>`+${fmtPct(2.2,v)}% attack speed`,apply:v=>game.player.fireRate=Math.max(.045,(game.player.fireRate||.45)*(1-.022*v))},
@@ -235,6 +235,22 @@ const LIBRARY=[
   {name:"Omega Treasure 19",rarity:"Omega",mult:8,desc:v=>`+${fmtPct(2,v)} Treasure Luck`,apply:v=>{const p=game.player;p.treasureLuck=(p.treasureLuck||0)+2*v;p.luck=(p.upgradeLuck||0)+(p.lootLuck||0)+(p.treasureLuck||0)}},
   {name:"Omega Aegis 20",rarity:"Omega",mult:8,desc:v=>`+${(.65*v).toFixed(2)}s shield`,apply:v=>game.player.shield=Math.max(0,Number(game.player.shield)||0)+.65*v},
 ];
+for(const card of LIBRARY){
+  const canonical=TIER_SCALE[card.rarity];
+  if(Number.isFinite(canonical))card.mult=canonical;
+}
+function auditLibrary(){
+  const tierCounts={},mismatches=[];
+  for(const card of LIBRARY){
+    tierCounts[card.rarity]=(tierCounts[card.rarity]||0)+1;
+    const expected=TIER_SCALE[card.rarity];
+    if(!Number.isFinite(expected)||Number(card.mult)!==expected){
+      mismatches.push({name:card.name,rarity:card.rarity,actual:card.mult,expected});
+    }
+  }
+  return {version:V,cardCount:LIBRARY.length,tierCounts,mismatches};
+}
+window.OUTLAST_UPGRADE_LIBRARY_AUDIT=auditLibrary;
 function install(){
   for(const d of LIBRARY){
     const entry=[d.name,d.desc,d.apply];
@@ -273,14 +289,20 @@ function installRoll(){
 function hook(){
   install();installRoll();
   try{
-    document.title='OUTLAST v3.37.16';
-    window.OUTLAST_BUILD='3.37.16';window.OUTLAST_VERSION='v3.37.16';
-    document.querySelectorAll('[data-outlast-version]').forEach(e=>e.textContent='v3.37.16');
+    document.title='OUTLAST v3.37.17';
+    window.OUTLAST_BUILD='3.37.17';window.OUTLAST_VERSION='v3.37.17';
+    document.querySelectorAll('[data-outlast-version]').forEach(e=>e.textContent='v3.37.17');
     if(Array.isArray(helpArticles)&&!helpArticles.some(x=>x&&x[0]==='How many upgrade choices are there?')){
       helpArticles.unshift(['How many upgrade choices are there?','Upgrades & Luck','OUTLAST now has more than 200 distinct level-up upgrade cards across every rarity tier.']);
     }
     if(Array.isArray(helpArticles)&&!helpArticles.some(x=>x&&x[0]==='How do discrete upgrade bonuses scale?')){
       helpArticles.unshift(['How do discrete upgrade bonuses scale?','Upgrades & Luck','Projectile count and pierce are whole-number stats, so their values step up at every rarity tier instead of rounding several rarities to the same bonus. Other upgrade values scale with their rarity multiplier and the card displays the same value it applies.']);
+    }
+    if(Array.isArray(updates)&&!updates.some(x=>x&&x[0]==='Upgrade Catalog Consistency')){
+      updates.unshift(['Upgrade Catalog Consistency','Aligned every upgrade card metadata multiplier with the canonical rarity scale and added a runtime audit for all 220 catalog cards.']);
+    }
+    if(Array.isArray(helpArticles)&&!helpArticles.some(x=>x&&x[0]==='How are upgrade rarity multipliers kept consistent?')){
+      helpArticles.unshift(['How are upgrade rarity multipliers kept consistent?','Upgrades & Luck','Every upgrade card uses the same canonical multiplier as the rarity picker and upgrade display. The catalog audit checks all 220 cards and confirms 20 cards in each of the 11 rarity tiers.']);
     }
   }catch(_){}
 }

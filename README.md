@@ -36,3 +36,7 @@ The workflow `.github/workflows/outlast-auto-update.yml` runs these checks for r
 - Do not change authentication, account identity, player records, or save schemas without explicit authorization.
 - Never commit API keys, tokens, secrets, or private player data.
 - Never claim a tester deployment or live browser test unless actually performed and verified.
+
+
+## Upgrade catalog consistency
+The upgrade library module is version **3.37.17**. At install time, all 220 catalog cards normalize their stored rarity multiplier from the canonical 11-tier scale used by the active upgrade picker and rarity UI. The in-game Update Log and How To include this consistency improvement. The runtime diagnostic `window.OUTLAST_UPGRADE_LIBRARY_AUDIT()` reports the card count, per-tier counts, and any multiplier mismatches. The automatic-update regression suite includes a test requiring 20 cards in each tier and no mismatches. The page release marker and `version.json` remain **4.10.14** on the shared testing baseline; the separate open v4.10.15 calendar candidate has not been merged or reused.

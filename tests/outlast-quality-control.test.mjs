@@ -287,3 +287,58 @@ test('1v1 Arena hazard damage routes both affected players through the shared ha
   assert.equal(h.hits.length, 2);
   assert.ok(h.hits.every(event => event.reason === 'map hazard'));
 });
+
+
+test('upgrade catalog metadata uses the canonical multiplier for all 220 cards', () => {
+  const library = fs.readFileSync(new URL('../outlast-v33015-upgrade-library.js', import.meta.url), 'utf8');
+  const tiers = ['Common','Uncommon','Rare','Epic','Legendary','Mythic','Divine','Celestial','Transcendent','Eternal','Omega'];
+  const pools = Object.fromEntries(tiers.map(tier => [tier, []]));
+  const rarityDefinitions = {};
+  const sandbox = {
+    window: { OUTLAST_UPGRADE_RARITY_POOLS: pools, OUTLAST_UPGRADE_RARITY_BY_NAME: {} },
+    document: { readyState: 'complete', title: '', querySelectorAll: () => [], addEventListener: () => {} },
+    tempUp: [],
+    upgradeRarities: rarityDefinitions,
+    game: { player: {} },
+    updates: [],
+    helpArticles: [],
+    setTimeout: callback => callback(),
+    console,
+    Math
+  };
+  sandbox.window.window = sandbox.window;
+  sandbox.window.upgradeRarities = rarityDefinitions;
+  vm.runInNewContext(library, sandbox, { timeout: 1500 });
+  const audit = sandbox.window.OUTLAST_UPGRADE_LIBRARY_AUDIT();
+  assert.equal(audit.cardCount, 220);
+  assert.deepEqual(JSON.parse(JSON.stringify(audit.tierCounts)), Object.fromEntries(tiers.map(tier => [tier, 20])));
+  assert.deepEqual(JSON.parse(JSON.stringify(audit.mismatches)), []);
+  assert.equal(audit.version, '3.37.17');
+});
+
+
+test('upgrade library runtime markers match its declared module version', () => {
+  const library = fs.readFileSync(new URL('../outlast-v33015-upgrade-library.js', import.meta.url), 'utf8');
+  const pools = Object.fromEntries(['Common','Uncommon','Rare','Epic','Legendary','Mythic','Divine','Celestial','Transcendent','Eternal','Omega'].map(tier => [tier, []]));
+  const versionNodes = [{ textContent: '' }];
+  const sandbox = {
+    window: { OUTLAST_UPGRADE_RARITY_POOLS: pools, OUTLAST_UPGRADE_RARITY_BY_NAME: {} },
+    document: { readyState: 'complete', title: '', querySelectorAll: () => versionNodes, addEventListener: () => {} },
+    tempUp: [],
+    upgradeRarities: {},
+    game: { player: {} },
+    updates: [],
+    helpArticles: [],
+    setTimeout: callback => callback(),
+    console,
+    Math
+  };
+  sandbox.window.window = sandbox.window;
+  sandbox.window.upgradeRarities = sandbox.upgradeRarities;
+  vm.runInNewContext(library, sandbox, { timeout: 1500 });
+  assert.equal(sandbox.window.OUTLAST_UPGRADE_LIBRARY_VERSION, '3.37.17');
+  assert.equal(sandbox.window.OUTLAST_BUILD, '3.37.17');
+  assert.equal(sandbox.window.OUTLAST_VERSION, 'v3.37.17');
+  assert.equal(sandbox.document.title, 'OUTLAST v3.37.17');
+  assert.equal(versionNodes[0].textContent, 'v3.37.17');
+});

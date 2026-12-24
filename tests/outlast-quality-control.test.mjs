@@ -294,10 +294,9 @@ test('upgrade catalog metadata uses the canonical multiplier for all 220 cards',
   const tiers = ['Common','Uncommon','Rare','Epic','Legendary','Mythic','Divine','Celestial','Transcendent','Eternal','Omega'];
   const pools = Object.fromEntries(tiers.map(tier => [tier, []]));
   const rarityDefinitions = {};
-  const versionNodes = [{ textContent: '' }];
   const sandbox = {
     window: { OUTLAST_UPGRADE_RARITY_POOLS: pools, OUTLAST_UPGRADE_RARITY_BY_NAME: {} },
-    document: { readyState: 'complete', title: '', querySelectorAll: () => versionNodes, addEventListener: () => {} },
+    document: { readyState: 'complete', title: '', querySelectorAll: () => [], addEventListener: () => {} },
     tempUp: [],
     upgradeRarities: rarityDefinitions,
     game: { player: {} },
@@ -321,9 +320,10 @@ test('upgrade catalog metadata uses the canonical multiplier for all 220 cards',
 test('upgrade library runtime markers match its declared module version', () => {
   const library = fs.readFileSync(new URL('../outlast-v33015-upgrade-library.js', import.meta.url), 'utf8');
   const pools = Object.fromEntries(['Common','Uncommon','Rare','Epic','Legendary','Mythic','Divine','Celestial','Transcendent','Eternal','Omega'].map(tier => [tier, []]));
+  const versionNodes = [{ textContent: '' }];
   const sandbox = {
     window: { OUTLAST_UPGRADE_RARITY_POOLS: pools, OUTLAST_UPGRADE_RARITY_BY_NAME: {} },
-    document: { readyState: 'complete', title: '', querySelectorAll: () => [], addEventListener: () => {} },
+    document: { readyState: 'complete', title: '', querySelectorAll: () => versionNodes, addEventListener: () => {} },
     tempUp: [],
     upgradeRarities: {},
     game: { player: {} },

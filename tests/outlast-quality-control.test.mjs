@@ -294,9 +294,10 @@ test('upgrade catalog metadata uses the canonical multiplier for all 220 cards',
   const tiers = ['Common','Uncommon','Rare','Epic','Legendary','Mythic','Divine','Celestial','Transcendent','Eternal','Omega'];
   const pools = Object.fromEntries(tiers.map(tier => [tier, []]));
   const rarityDefinitions = {};
+  const versionNodes = [{ textContent: '' }];
   const sandbox = {
     window: { OUTLAST_UPGRADE_RARITY_POOLS: pools, OUTLAST_UPGRADE_RARITY_BY_NAME: {} },
-    document: { readyState: 'complete', title: '', querySelectorAll: () => [], addEventListener: () => {} },
+    document: { readyState: 'complete', title: '', querySelectorAll: () => versionNodes, addEventListener: () => {} },
     tempUp: [],
     upgradeRarities: rarityDefinitions,
     game: { player: {} },
@@ -339,4 +340,5 @@ test('upgrade library runtime markers match its declared module version', () => 
   assert.equal(sandbox.window.OUTLAST_BUILD, '3.37.17');
   assert.equal(sandbox.window.OUTLAST_VERSION, 'v3.37.17');
   assert.equal(sandbox.document.title, 'OUTLAST v3.37.17');
+  assert.equal(versionNodes[0].textContent, 'v3.37.17');
 });

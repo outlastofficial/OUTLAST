@@ -36,3 +36,10 @@ The workflow `.github/workflows/outlast-auto-update.yml` runs these checks for r
 - Do not change authentication, account identity, player records, or save schemas without explicit authorization.
 - Never commit API keys, tokens, secrets, or private player data.
 - Never claim a tester deployment or live browser test unless actually performed and verified.
+
+
+## Leaderboard output safety (QA patch)
+Server-returned leaderboard names, modes, difficulties, dates, and filter labels are untrusted text. The page uses `outlastEscapeLeaderboardHtml` before inserting these values into leaderboard markup. The focused regression suite is `node --test tests/leaderboard-rendering-security.test.mjs`. This patch remains on an isolated QA branch; the published build version is unchanged until the release sequence is approved.
+
+## ChatGPT/Grok collaboration
+AI-assisted changes must start from a verified non-production QA baseline, add regression coverage before behavior changes, and remain on isolated QA branches. Read back every changed file and record the commit SHA. Run the documented tests and report any blocked checks honestly. Do not merge to `main`, deploy production, alter authentication/account identity/save schemas, or modify real player records. Use GitHub issues and pull-request comments for handoffs, and keep this README synchronized with every approved release.

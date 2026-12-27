@@ -2025,7 +2025,7 @@ async function fetchServerLeaderboard(mode=save.mode,difficulty=save.difficulty)
  }
 }
 function outlastEscapeLeaderboardHtml(value){
- return String(value??'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});
+ return String(value??'').split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;');
 }
 function renderServerLeaderboard(entries,mode=save.mode,difficulty=save.difficulty){
  const host=document.getElementById('leaderboardRows');if(!host)return;
